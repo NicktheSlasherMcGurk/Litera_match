@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Che Personaggio Sei? — Littera Match</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fraunces (serif elegante) & Plus Jakarta Sans (sans-serif moderno) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Fraunces"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        paper: {
+                            50: '#FCFBF7',
+                            100: '#F6F4EE',
+                            200: '#EBE6DA',
+                        },
+                        burgundy: {
+                            600: '#991B1B',
+                            700: '#7F1D1D',
+                            800: '#641220',
+                            900: '#4C0519',
+                        },
+                        ink: {
+                            800: '#292524',
+                            900: '#1E1B18',
+                        },
+                        brass: {
+                            200: '#FDE68A',
+                            400: '#F59E0B',
+                            500: '#D97706',
+                        },
+                        library: {
+                            100: '#E6F4F1',
+                            600: '#0F766E',
+                            700: '#064E3B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F6F4EE;
+            background-image:
+                radial-gradient(at 10% 10%, rgba(127, 29, 29, 0.08) 0px, transparent 52%),
+                radial-gradient(at 90% 14%, rgba(245, 158, 11, 0.13) 0px, transparent 50%),
+                radial-gradient(at 50% 92%, rgba(6, 78, 59, 0.09) 0px, transparent 52%);
+            min-height: 100vh;
+            color: #1E1B18;
+            overflow-x: hidden;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #F6F4EE;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-brass-200 selection:text-burgundy-900 flex flex-col min-h-screen">
+
+    <!-- ======================================================================
+         NAVBAR SUPERIORE STICKY
+         ====================================================================== -->
+    <header class="sticky top-0 z-30 bg-paper-50/90 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <span class="text-2xl sm:text-3xl transform group-hover:-rotate-6 transition-transform">📖</span>
+                <div>
+                    <h1 class="font-serif font-extrabold text-lg sm:text-xl text-burgundy-900 leading-none">Littera Match</h1>
+                    <p class="text-[11px] font-semibold text-stone-500 hidden sm:block">Che Personaggio Sei?</p>
+                </div>
+            </button>
+
+            <nav class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="navigateTo('home')" id="nav-home"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors text-stone-700 hover:bg-paper-200">
+                    Home
+                </button>
+                <button onclick="startQuiz()" id="nav-quiz"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors text-stone-700 hover:bg-paper-200">
+                    Quiz
+                </button>
+                <button onclick="openPolaroidStudio()" id="nav-polaroid"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-brass-200 hover:bg-brass-400 text-burgundy-900 shadow-sm">
+                    📸 Polaroid
+                </button>
+                <button onclick="navigateTo('database')" id="nav-database"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors text-stone-700 hover:bg-paper-200">
+                    Atlante <span class="hidden sm:inline">(75)</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         CONTENITORE PRINCIPALE DINAMICO
+         ====================================================================== -->
+    <main id="app-root" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10"></main>
+
+    <!-- ======================================================================
+         FOOTER CON CREDITI DISCRETI
+         ====================================================================== -->
+    <footer class="mt-auto border-t border-stone-200/80 bg-paper-50/80 py-5 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+            <p class="font-medium">📖 Littera Match — Profilazione Caratteriale &amp; Atlante Letterario</p>
+            <p class="text-stone-400">Un'idea di <span class="text-stone-600 font-semibold">Nicola Cavani</span> </p>
+        </div>
+    </footer>
+
+    <!-- ======================================================================
+         MODALE DETTAGLIO PERSONAGGIO
+         ====================================================================== -->
+    <div id="character-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm" onclick="if(event.target===this) closeCharacterModal()">
+        <div id="character-modal-content" class="bg-paper-50 w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scroll rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 relative fade-in">
+            <!-- Popolato dinamicamente -->
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         TOAST NOTIFICHE (AL POSTO DI alert())
+         ====================================================================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /* ============================================================================
+           1. CONFIGURAZIONE DEGLI 8 VERDETTI IRONICI (IT / EN) E 6 GENERI LETTERARI
+           ============================================================================ */
+        const VERDICTS = {
+            "plots like":   { it: "trama come",      emoji: "🎭", bg: "bg-ink-900",      text: "text-white",     hexBg: "#1E1B18", hexText: "#FFFFFF" },
+            "wanders like": { it: "erra come",       emoji: "🧭", bg: "bg-amber-700",    text: "text-white",     hexBg: "#B45309", hexText: "#FFFFFF" },
+            "loves like":   { it: "ama come",        emoji: "🌹", bg: "bg-burgundy-700", text: "text-white",     hexBg: "#7F1D1D", hexText: "#FFFFFF" },
+            "rebels like":  { it: "si ribella come", emoji: "⚔️", bg: "bg-burgundy-900", text: "text-white",     hexBg: "#4C0519", hexText: "#FFFFFF" },
+            "deduces like": { it: "deduce come",     emoji: "🔍", bg: "bg-library-700",  text: "text-white",     hexBg: "#064E3B", hexText: "#FFFFFF" },
+            "broods like":  { it: "rimugina come",   emoji: "🕯️", bg: "bg-stone-800",    text: "text-white",     hexBg: "#292524", hexText: "#FFFFFF" },
+            "charms like":  { it: "incanta come",    emoji: "✨", bg: "bg-brass-400",    text: "text-stone-950", hexBg: "#F59E0B", hexText: "#1C1917" },
+            "dares like":   { it: "osa come",        emoji: "🔥", bg: "bg-library-600",  text: "text-white",     hexBg: "#0F766E", hexText: "#FFFFFF" }
+        };
+        const VERDICT_KEYS = Object.keys(VERDICTS);
+
+        const LITERARY_GENRES = [
+            { key: 'all',                label: 'Tutti',               emoji: '📚' },
+            { key: 'Epica & Mito',       label: 'Epica & Mito',        emoji: '🏛️' },
+            { key: 'Tragedia & Dramma',  label: 'Tragedia & Dramma',   emoji: '🎭' },
+            { key: 'Romanzo & Passione', label: 'Romanzo & Passione',  emoji: '🌹' },
+            { key: 'Avventura & Viaggio',label: 'Avventura & Viaggio', emoji: '🧭' },
+            { key: 'Mistero & Gotico',   label: 'Mistero & Gotico',    emoji: '🕯️' },
+            { key: 'Satira & Filosofia', label: 'Satira & Filosofia',  emoji: '🪶' }
+        ];
+
+        function getVerdictLabel(verdictKey, lang = state.verdictLang) {
+            const cfg = VERDICTS[verdictKey] || VERDICTS["plots like"];
+            return lang === 'it' ? cfg.it : verdictKey;
+        }
+
+        function getOriginFlag(origin) {
+            const o = String(origin || '');
+            if (o.includes('Italia') || o.includes('Roma') || o.includes('Firenze') || o.includes('Venezia') || o.includes('Sicilia') || o.includes('Liguria') || o.includes('Lombardia') || o.includes('Trieste') || o.includes('Toscana') || o.includes('Ferrara') || o.includes('Veneto') || o.includes('Pisa') || o.includes('Torino')) return '🇮🇹';
+            if (o.includes('Grecia') || o.includes('Itaca') || o.includes('Tebe') || o.includes('Troia')) return '🇬🇷';
+            if (o.includes('Spagna')) return '🇪🇸';
+            if (o.includes('Regno Unito') || o.includes('Inghilterra') || o.includes('Scozia') || o.includes('Londra')) return '🇬🇧';
+            if (o.includes('Francia') || o.includes('Parigi')) return '🇫🇷';
+            if (o.includes('Belgio')) return '🇧🇪';
+            if (o.includes('Russia')) return '🇷🇺';
+            if (o.includes('Germania')) return '🇩🇪';
+            if (o.includes('Boemia') || o.includes('Praga')) return '🇨🇿';
+            if (o.includes('Romania') || o.includes('Transilvania')) return '🇷🇴';
+            if (o.includes('Danimarca')) return '🇩🇰';
+            if (o.includes('USA') || o.includes('Stati Uniti')) return '🇺🇸';
+            if (o.includes('Persia') || o.includes('Iran')) return '🇮🇷';
+            if (o.includes('Iraq') || o.includes('Mesopotamia') || o.includes('Baghdad')) return '🇮🇶';
+            if (o.includes('Giappone')) return '🇯🇵';
+            if (o.includes('Cina')) return '🇨🇳';
+            if (o.includes('Colombia')) return '🇨🇴';
+            if (o.includes('Messico')) return '🇲🇽';
+            if (o.includes('India')) return '🇮🇳';
+            if (o.includes('Canada')) return '🇨🇦';
+            if (o.includes('Nigeria')) return '🇳🇬';
+            if (o.includes('Egitto')) return '🇪🇬';
+            if (o.includes('Malesia')) return '🇲🇾';
+            return '🌍';
+        }
+
+        function formatOrigin(origin) {
+            return `${getOriginFlag(origin)} ${origin}`;
+        }
+
+        /* ============================================================================
+           2. DATABASE DI 75 PERSONAGGI LETTERARI (25 ITALIA, 30 EUROPA, 20 MONDO)
+           Ogni personaggio include `avatar` per il ritratto modulare SVG unico.
+           Vettore 6D: [Astuzia, Passione, Coraggio, Ribellione, Empatia, Socievolezza]
+           ============================================================================ */
+        const CHARACTERS = [
+            // --- ITALIA (25) ---
+            {
+                id: 1, name: "Dante Alighieri", work: "Divina Commedia (Dante Alighieri)", origin: "Firenze, Italia", region: "Italia", genre: "Epica & Mito", era: "XIV sec.", verdict: "broods like", hasSpark: true,
+                vec: [4,5,4,4,4,3],
+                avatar: { bg: "#5C131F", outfit: "robe", outfitColor: "#991B1B", trimColor: "#F59E0B", skin: "#F3D3B8", hair: "short", hairColor: "#2C1E18", expr: "stern", extra: "none", beard: "none", glasses: "none", hat: "laurel", prop: "book" },
+                sign: "Cappuccio cremisi, corona d'alloro e sguardo che giudica l'eternità.",
+                method: "Attraversare l'inferno personale un girone alla volta, prendendo appunti spietati.",
+                quirk: "Sviene nei momenti più drammatici ma non dimentica mai di piazzare i suoi nemici politici nei gironi peggiori.",
+                personality: "Intenso, rigoroso e profondamente poetico: non dimentica un torto ma sa amare fino alle stelle.",
+                pairing: "Corona d'alloro, pergamena e un mantello rosso fiorentino."
+            },
+            {
+                id: 2, name: "Beatrice Portinari", work: "Vita Nuova & Commedia (Dante Alighieri)", origin: "Firenze, Italia", region: "Italia", genre: "Epica & Mito", era: "XIV sec.", verdict: "charms like", hasSpark: true,
+                vec: [3,4,3,2,5,4],
+                avatar: { bg: "#0F766E", outfit: "gown", outfitColor: "#BE123C", trimColor: "#FDE68A", skin: "#F7DEC8", hair: "long", hairColor: "#78350F", expr: "calm", extra: "blush", beard: "none", glasses: "none", hat: "veil", prop: "book" },
+                sign: "Velo candidissimo e un saluto capace di cambiare la storia della poesia.",
+                method: "Elevare chi le sta intorno con uno sguardo limpido e parole essenziali.",
+                quirk: "Rimprovera Dante persino in Paradiso per essersi perso dietro ad altre distrazioni.",
+                personality: "Luminosa, ispiratrice e sorprendentemente severa quando serve: ti migliora la vita solo entrando nella stanza.",
+                pairing: "Raggio di sole mattutino, versi in volgare e un sorriso sereno."
+            },
+            {
+                id: 3, name: "Pinocchio", work: "Le avventure di Pinocchio (Carlo Collodi)", origin: "Toscana, Italia", region: "Italia", genre: "Satira & Filosofia", era: "1883", verdict: "dares like", hasSpark: true,
+                vec: [3,5,4,5,4,5],
+                avatar: { bg: "#D97706", outfit: "doublet", outfitColor: "#B91C1C", trimColor: "#FDE68A", skin: "#E2B583", hair: "short", hairColor: "#451A03", expr: "joyful", extra: "longNose", beard: "none", glasses: "none", hat: "coneHat", prop: "book" },
+                sign: "Naso di legno inarrestabile e cappello a punta di mollica di pane.",
+                method: "Promettere di fare il bravo e poi farsi distrarre dalla prima avventura luccicante.",
+                quirk: "Non riesce a dire una bugia senza che il naso lo tradisca all'istante.",
+                personality: "Curioso, impulsivo e dal cuore d'oro: combina un disastro dietro l'altro ma si fa perdonare da tutti.",
+                pairing: "Abecedario nuovo, cappello a punta e un biglietto per il Paese dei Balocchi."
+            },
+            {
+                id: 4, name: "Mattia Pascal", work: "Il fu Mattia Pascal (Luigi Pirandello)", origin: "Liguria, Italia", region: "Italia", genre: "Satira & Filosofia", era: "1904", verdict: "plots like", hasSpark: true,
+                vec: [4,3,3,5,3,3],
+                avatar: { bg: "#1E293B", outfit: "suit", outfitColor: "#334155", trimColor: "#CBD5E1", skin: "#F1D2B6", hair: "sidepart", hairColor: "#3F2A1D", expr: "smirk", extra: "none", beard: "goatee", glasses: "pinceNez", hat: "none", prop: "mask" },
+                sign: "Doppia identità da Adriano Meis e ironia pirandelliana.",
+                method: "Sfuggire alle etichette sociali cambiando nome, salvo scoprire che senza documenti non si esiste.",
+                quirk: "Vince una fortuna al casinò di Montecarlo e porta fiori sulla propria tomba a fine romanzo.",
+                personality: "Ironico, disincantato e insofferente alle maschere: sogna la libertà assoluta ma si scontra con l'assurdo.",
+                pairing: "Valigia leggera, biglietto del treno e una maschera teatrale."
+            },
+            {
+                id: 5, name: "Zeno Cosini", work: "La coscienza di Zeno (Italo Svevo)", origin: "Trieste, Italia", region: "Italia", genre: "Satira & Filosofia", era: "1923", verdict: "broods like", hasSpark: false,
+                vec: [4,3,2,3,3,4],
+                avatar: { bg: "#475569", outfit: "suit", outfitColor: "#44403C", trimColor: "#F59E0B", skin: "#F2D3B8", hair: "sidepart", hairColor: "#57534E", expr: "melancholy", extra: "none", beard: "mustache", glasses: "round", hat: "bowler", prop: "cigarette" },
+                sign: "Bombetta borghese, occhiali tondi e l'eterna 'ultima sigaretta' (U.S.).",
+                method: "Rimandare le decisioni importanti, auto-assolversi con ironia e cavarsela comunque per caso.",
+                quirk: "Sposa la sorella meno bella tra le tre Malfenti dopo essere stato rifiutato dalle altre due, e alla fine è felice.",
+                personality: "Autoironico, nevrotico e irresistibilmente umano: trasforma ogni piccola debolezza in un capolavoro filosofico.",
+                pairing: "Diario per lo psicanalista, caffè triestino e un'ultima sigaretta."
+            },
+            {
+                id: 6, name: "Lucia Mondella", work: "I Promessi Sposi (Alessandro Manzoni)", origin: "Lombardia, Italia", region: "Italia", genre: "Romanzo & Passione", era: "1827", verdict: "loves like", hasSpark: true,
+                vec: [3,4,4,2,5,3],
+                avatar: { bg: "#064E3B", outfit: "gown", outfitColor: "#1E3A8A", trimColor: "#FCFBF7", skin: "#F6DEC9", hair: "bun", hairColor: "#3B2314", expr: "calm", extra: "blush", beard: "none", glasses: "none", hat: "veil", prop: "rose" },
+                sign: "Velo lombardo, sguardo limpido e una forza morale che disarma i banditi.",
+                method: "Resistere con fermezza morale, pazienza e una fiducia che non si spezza.",
+                quirk: "Sembra fragile, ma con poche parole riesce a far crollare le certezze dell'Innominato.",
+                personality: "Dolce solo in apparenza: dentro ha una spina dorsale d'acciaio e un'empatia che disarma chiunque.",
+                pairing: "Lago di Como al tramonto, fazzoletti ricamati e calma interiore."
+            },
+            {
+                id: 7, name: "Renzo Tramaglino", work: "I Promessi Sposi (Alessandro Manzoni)", origin: "Lombardia, Italia", region: "Italia", genre: "Avventura & Viaggio", era: "1827", verdict: "wanders like", hasSpark: false,
+                vec: [3,5,4,4,4,5],
+                avatar: { bg: "#B45309", outfit: "doublet", outfitColor: "#78350F", trimColor: "#FDE68A", skin: "#EBC5A3", hair: "curly", hairColor: "#451A03", expr: "joyful", extra: "none", beard: "none", glasses: "none", hat: "beret", prop: "compass" },
+                sign: "Cuore caldo, passo svelto e una lingua sempre un po' troppo lunga.",
+                method: "Agire d'istinto, fidarsi del prossimo e imparare la prudenza solo dopo essersi cacciato nei guai.",
+                quirk: "All'osteria della Luna Piena a Milano beve un bicchiere di troppo e racconta il suo vero nome a una spia.",
+                personality: "Genuino, impulsivo e ottimista: si infiamma subito per le ingiustizie, ma alla fine impara dai propri errori.",
+                pairing: "Fiasco di vino lombardo, pane appena sfornato e scarpe da cammino."
+            },
+            {
+                id: 8, name: "La Monaca di Monza", work: "I Promessi Sposi (Alessandro Manzoni)", origin: "Lombardia, Italia", region: "Italia", genre: "Mistero & Gotico", era: "1827", verdict: "broods like", hasSpark: false,
+                vec: [4,5,3,5,2,1],
+                avatar: { bg: "#292524", outfit: "cloak", outfitColor: "#1C1917", trimColor: "#E7E5E4", skin: "#F3E5D8", hair: "long", hairColor: "#0F172A", expr: "mysterious", extra: "none", beard: "none", glasses: "none", hat: "hood", prop: "key" },
+                sign: "Velo nero monacale da cui sfugge una ciocca ribelle e sguardo inquieto.",
+                method: "Nascondere una tempesta interiore dietro un silenzio magnetico e impenetrabile.",
+                quirk: "Manzoni riassume tutta la sua caduta in tre parole immortali: 'La sventurata rispose'.",
+                personality: "Enigmatica, intensa e segnata dal destino: dietro il riserbo nasconde una passione indomabile.",
+                pairing: "Chiostro silenzioso, chiave di ferro e una lettera segreta."
+            },
+            {
+                id: 9, name: "Don Abbondio", work: "I Promessi Sposi (Alessandro Manzoni)", origin: "Lombardia, Italia", region: "Italia", genre: "Satira & Filosofia", era: "1827", verdict: "broods like", hasSpark: false,
+                vec: [3,1,1,1,2,3],
+                avatar: { bg: "#57534E", outfit: "robe", outfitColor: "#1E293B", trimColor: "#E2E8F0", skin: "#F1D2B8", hair: "bald", hairColor: "#CBD5E1", expr: "melancholy", extra: "none", beard: "none", glasses: "round", hat: "none", prop: "book" },
+                sign: "Breviario sempre in mano e talento olimpico nell'evitare i guai.",
+                method: "Non schierarsi mai, chiudersi in casa e sperare che la tempesta passi da sola.",
+                quirk: "La sua frase 'Il coraggio, uno, se non ce l'ha, mica se lo può dare' è diventata un mantra nazionale.",
+                personality: "Prudente fino al comico, brontolone e amante della tranquillità: se c'è un dramma, lui ha già chiuso le persiane.",
+                pairing: "Breviario, poltrona comoda, zuppa calda e zero sorprese."
+            },
+            {
+                id: 10, name: "Orlando", work: "Orlando Furioso (Ludovico Ariosto)", origin: "Ferrara, Italia", region: "Italia", genre: "Epica & Mito", era: "1516", verdict: "loves like", hasSpark: true,
+                vec: [2,5,5,4,3,3],
+                avatar: { bg: "#7F1D1D", outfit: "armor", outfitColor: "#64748B", trimColor: "#F59E0B", skin: "#EEC9A8", hair: "wavy", hairColor: "#5C3A21", expr: "intense", extra: "none", beard: "full", glasses: "none", hat: "beret", prop: "sword" },
+                sign: "Armatura lucente, spada Durlindana e un senno finito sulla Luna.",
+                method: "Buttarsi a capofitto in ogni impresa (e in ogni cotta) senza mai frenare.",
+                quirk: "Il suo senno è conservato sulla Luna dentro un'ampolla di vetro, e serve Astolfo sull'Ippogrifo per recuperarlo.",
+                personality: "Passionale senza mezze misure: fedele, coraggioso e capace di sradicare alberi se qualcosa gli spezza il cuore.",
+                pairing: "Spada Durlindana, elmo lucido e un'ampolla di buon senso di riserva."
+            },
+            {
+                id: 11, name: "Angelica", work: "Orlando Furioso (Ludovico Ariosto)", origin: "Ferrara, Italia", region: "Italia", genre: "Epica & Mito", era: "1516", verdict: "charms like", hasSpark: true,
+                vec: [5,3,4,5,3,4],
+                avatar: { bg: "#0F766E", outfit: "gown", outfitColor: "#D97706", trimColor: "#FEF3C7", skin: "#F3D4B5", hair: "flowing", hairColor: "#1E1B18", expr: "smirk", extra: "earrings", beard: "none", glasses: "none", hat: "crown", prop: "ring" },
+                sign: "Anello dell'invisibilità e la capacità di far impazzire interi eserciti.",
+                method: "Usare astuzia, tempismo perfetto e fascino per restare sempre libera.",
+                quirk: "Invece dei grandi paladini blasonati, sceglie di sposare un umile fante ferito di nome Medoro.",
+                personality: "Indipendente, scaltra e magnetica: nessuno riesce a metterla in gabbia e decide sempre lei il proprio finale.",
+                pairing: "Anello magico, sentiero nel bosco e una fuga ben pianificata."
+            },
+            {
+                id: 12, name: "Conte Ugolino", work: "Divina Commedia (Dante Alighieri)", origin: "Pisa, Italia", region: "Italia", genre: "Tragedia & Dramma", era: "XIV sec.", verdict: "broods like", hasSpark: false,
+                vec: [4,5,3,4,2,1],
+                avatar: { bg: "#1E1B18", outfit: "cloak", outfitColor: "#3F3F46", trimColor: "#94A3B8", skin: "#E5D5C5", hair: "wild", hairColor: "#78716C", expr: "stern", extra: "none", beard: "longBeard", glasses: "none", hat: "none", prop: "skull" },
+                sign: "Sguardo glaciale da Torre della Muda e rancore scolpito nel ghiaccio.",
+                method: "Trasformare il tradimento subito in una memoria eterna che non concede perdono.",
+                quirk: "Il suo racconto nell'Inferno è uno dei vertici più drammatici di tutta la letteratura mondiale.",
+                personality: "Profondo, cupo e incrollabile: quando subisce un'ingiustizia, la sua determinazione gela l'aria.",
+                pairing: "Torre antica, vento d'inverno e un silenzio carico di storia."
+            },
+            {
+                id: 13, name: "Principe di Salina", work: "Il Gattopardo (Giuseppe Tomasi di Lampedusa)", origin: "Sicilia, Italia", region: "Italia", genre: "Romanzo & Passione", era: "1958", verdict: "broods like", hasSpark: true,
+                vec: [5,3,3,2,3,4],
+                avatar: { bg: "#4C0519", outfit: "suit", outfitColor: "#1E293B", trimColor: "#F59E0B", skin: "#F1D2B8", hair: "short", hairColor: "#A8A29E", expr: "calm", extra: "none", beard: "sideburns", glasses: "monocle", hat: "none", prop: "compass" },
+                sign: "Monocolo aristocratico, basette folte e sguardo rivolto alle stelle.",
+                method: "Guardare la storia dall'alto con lucida malinconia e distacco elegante.",
+                quirk: "Preferisce osservare i pianeti dal terrazzo piuttosto che occuparsi degli intrighi politici di palazzo.",
+                personality: "Regale, disilluso e profondamente intelligente: capisce il cambiamento prima di tutti ma resta fedele al proprio stile.",
+                pairing: "Telescopio da terrazzo, granita siciliana e un cane fedele (Bendicò)."
+            },
+            {
+                id: 14, name: "Sandokan", work: "Le tigri di Mompracem (Emilio Salgari)", origin: "Malesia / Italia", region: "Italia", genre: "Avventura & Viaggio", era: "1900", verdict: "dares like", hasSpark: true,
+                vec: [4,5,5,5,4,4],
+                avatar: { bg: "#064E3B", outfit: "coat", outfitColor: "#991B1B", trimColor: "#F59E0B", skin: "#D9A077", hair: "long", hairColor: "#1C1917", expr: "intense", extra: "earrings", beard: "full", glasses: "none", hat: "turban", prop: "dagger" },
+                sign: "Turbante cremisi, kriss malese e ruggito della Tigre della Malesia.",
+                method: "Sfidare l'impero britannico sui mari con audacia pura e lealtà fraterna.",
+                quirk: "Nonostante sia il terrore dei mari, perde la testa al primo sguardo per Marianna, la Perla di Labuan.",
+                personality: "Impavido, carismatico e romantico: nasce per l'avventura e difende i suoi compagni fino all'ultimo respiro.",
+                pairing: "Isola di Mompracem, scimitarra e vento dell'Oceano Indiano."
+            },
+            {
+                id: 15, name: "Arlecchino", work: "Il servitore di due padroni (Carlo Goldoni)", origin: "Venezia, Italia", region: "Italia", genre: "Satira & Filosofia", era: "1745", verdict: "plots like", hasSpark: true,
+                vec: [5,4,3,4,4,5],
+                avatar: { bg: "#D97706", outfit: "doublet", outfitColor: "#0F766E", trimColor: "#F59E0B", skin: "#F3D3B8", hair: "curly", hairColor: "#292524", expr: "joyful", extra: "none", beard: "none", glasses: "halfMask", hat: "beret", prop: "mask" },
+                sign: "Mezza maschera nera, abito variopinto e acrobazie per servire due padroni.",
+                method: "Improvvisare a velocità supersonica trasformando ogni pasticcio in un trionfo.",
+                quirk: "Il suo vestito a losanghe nasce originariamente dalle toppe di cento stoffe colorate diverse.",
+                personality: "Scattante, divertente e pieno di risorse: cade sempre in piedi e sa strappare una risata in ogni situazione.",
+                pairing: "Maschera nera, piatto fumante di polenta e un salto mortale."
+            },
+            {
+                id: 16, name: "Colombina", work: "Commedia dell'Arte (Carlo Goldoni)", origin: "Venezia, Italia", region: "Italia", genre: "Satira & Filosofia", era: "XVIII sec.", verdict: "charms like", hasSpark: true,
+                vec: [5,4,4,4,4,5],
+                avatar: { bg: "#BE123C", outfit: "gown", outfitColor: "#0F766E", trimColor: "#FDE68A", skin: "#F7DEC8", hair: "updo", hairColor: "#451A03", expr: "smirk", extra: "beautyMark", beard: "none", glasses: "none", hat: "bonnet", prop: "fan" },
+                sign: "Ventaglio birichino, neo sul viso e lingua più veloce di tutta Venezia.",
+                method: "Dirigere gli intrighi di casa da dietro le quinte con grazia e buon senso implacabile.",
+                quirk: "È quasi sempre l'unica persona davvero sveglia in una stanza piena di padroni pasticcioni.",
+                personality: "Arguta, vivace e indipendente: smonta ogni arroganza con una battuta e risolve ogni guaio col sorriso.",
+                pairing: "Ventaglio di pizzo, calli veneziane e una risata cristallina."
+            },
+            {
+                id: 17, name: "Jacopo Ortis", work: "Ultime lettere di Jacopo Ortis (Ugo Foscolo)", origin: "Veneto, Italia", region: "Italia", genre: "Tragedia & Dramma", era: "1802", verdict: "loves like", hasSpark: false,
+                vec: [3,5,4,5,4,2],
+                avatar: { bg: "#4C0519", outfit: "coat", outfitColor: "#1E1B18", trimColor: "#E7E5E4", skin: "#F5DFC9", hair: "wild", hairColor: "#292524", expr: "melancholy", extra: "none", beard: "none", glasses: "none", hat: "none", prop: "quill" },
+                sign: "Chioma romantica scompigliata dal vento e penna intinta nella passione.",
+                method: "Vivere ogni emozione al massimo volume, affidando tutto a lettere infuocate.",
+                quirk: "Non conosce vie di mezzo: o l'ideale puro o la disperazione totale.",
+                personality: "Tormentato, nobile e totalizzante: sente il mondo con una profondità che toglie il fiato.",
+                pairing: "Colli Euganei al tramonto, carta da lettere e vento d'autunno."
+            },
+            {
+                id: 18, name: "Cosimo Piovasco di Rondò", work: "Il barone rampante (Italo Calvino)", origin: "Liguria, Italia", region: "Italia", genre: "Satira & Filosofia", era: "1957", verdict: "rebels like", hasSpark: true,
+                vec: [4,4,5,5,4,3],
+                avatar: { bg: "#064E3B", outfit: "coat", outfitColor: "#0F766E", trimColor: "#FDE68A", skin: "#F3D3B8", hair: "curly", hairColor: "#78350F", expr: "smirk", extra: "none", beard: "none", glasses: "none", hat: "tricorn", prop: "book" },
+                sign: "Tricorno settecentesco tra i rami di un elce e libro aperto sull'orizzonte.",
+                method: "Guardare il mondo da una prospettiva rialzata per restare libero ma vicino agli altri.",
+                quirk: "Riesce a leggere Voltaire, combattere pirati e innamorarsi senza mai toccare il suolo.",
+                personality: "Anticonformista coerente e visionario: se una regola non ha senso, si costruisce un mondo tutto suo tra gli alberi.",
+                pairing: "Chioma di un leccio, libro rilegato e cannocchiale."
+            },
+            {
+                id: 19, name: "Agilulfo", work: "Il cavaliere inesistente (Italo Calvino)", origin: "Italia", region: "Italia", genre: "Satira & Filosofia", era: "1959", verdict: "deduces like", hasSpark: true,
+                vec: [5,2,5,3,3,2],
+                avatar: { bg: "#334155", outfit: "armor", outfitColor: "#F1F5F9", trimColor: "#F59E0B", skin: "#E2E8F0", hair: "bald", hairColor: "#CBD5E1", expr: "stern", extra: "none", beard: "none", glasses: "none", hat: "greekHelm", prop: "sword" },
+                sign: "Armatura bianca impeccabile sostenuta solo da pura forza di volontà.",
+                method: "Compensare il vuoto esistenziale con precisione maniacale e disciplina assoluta.",
+                quirk: "Quando deve dimostrare la propria esistenza, conta le pigne del bosco in perfette figure geometriche.",
+                personality: "Preciso, rigoroso e stoico: sembra tutto d'un pezzo, ma dentro custodisce una profonda malinconia filosofica.",
+                pairing: "Armatura lucida, regolamento militare e ordine perfetto."
+            },
+            {
+                id: 20, name: "Mirandolina", work: "La locandiera (Carlo Goldoni)", origin: "Firenze, Italia", region: "Italia", genre: "Romanzo & Passione", era: "1753", verdict: "charms like", hasSpark: true,
+                vec: [5,4,4,4,4,5],
+                avatar: { bg: "#991B1B", outfit: "gown", outfitColor: "#7F1D1D", trimColor: "#FDE68A", skin: "#F5D7BC", hair: "updo", hairColor: "#3F2305", expr: "joyful", extra: "earrings", beard: "none", glasses: "none", hat: "none", prop: "teacup" },
+                sign: "Chiavi della locanda, sorriso irresistibile e fascino da vera stratega.",
+                method: "Gestire affari e cuori con intelligenza, ironia e perfetta padronanza di sé.",
+                quirk: "Fa innamorare persino il misogino Cavaliere di Ripafratta, poi sposa chi rispetta la sua libertà.",
+                personality: "Sveglia, ospitale e padrona del proprio destino: sa esattamente come gestire chiunque varchi la sua porta.",
+                pairing: "Chiavi della locanda, tazza fumante e un sorriso disarmante."
+            },
+            {
+                id: 21, name: "Fra Cristoforo", work: "I Promessi Sposi (Alessandro Manzoni)", origin: "Lombardia, Italia", region: "Italia", genre: "Romanzo & Passione", era: "1827", verdict: "rebels like", hasSpark: true,
+                vec: [3,5,5,5,5,4],
+                avatar: { bg: "#78350F", outfit: "robe", outfitColor: "#573B26", trimColor: "#D6D3D1", skin: "#EBC5A3", hair: "bald", hairColor: "#A8A29E", expr: "intense", extra: "none", beard: "longBeard", glasses: "none", hat: "none", prop: "lantern" },
+                sign: "Saio francescano, barba bianca fluente e sguardo che fa tremare i prepotenti.",
+                method: "Affrontare i potenti a viso aperto senza mai abbassare lo sguardo.",
+                quirk: "Tiene sempre con sé il 'pane del perdono' per ricordare la propria trasformazione interiore.",
+                personality: "Appassionato, giusto e impavido: quando vede un sopruso non riesce proprio a stare zitto.",
+                pairing: "Sandali consumati, lanterna accesa e una causa giusta da difendere."
+            },
+            {
+                id: 22, name: "L'Innominato", work: "I Promessi Sposi (Alessandro Manzoni)", origin: "Lombardia, Italia", region: "Italia", genre: "Tragedia & Dramma", era: "1827", verdict: "broods like", hasSpark: true,
+                vec: [4,5,5,5,3,1],
+                avatar: { bg: "#1E1B18", outfit: "cloak", outfitColor: "#27272A", trimColor: "#7F1D1D", skin: "#E2C2A6", hair: "short", hairColor: "#71717A", expr: "stern", extra: "scars", beard: "full", glasses: "none", hat: "none", prop: "sword" },
+                sign: "Mantello scuro da signore della rupe e una notte capace di cambiare un'intera vita.",
+                method: "Imporre la propria volontà sul mondo finché non scopre la vera forza nella redenzione.",
+                quirk: "Nessuno osa pronunciarne il nome, ma una sola notte di tormento lo trasforma in un protettore.",
+                personality: "Carismatico, solitario e travolgente: non fa nulla a metà, né nel buio né quando decide di cambiare rotta.",
+                pairing: "Castello sulla rupe, notte di temporale e un'alba silenziosa."
+            },
+            {
+                id: 23, name: "Marcovaldo", work: "Marcovaldo (Italo Calvino)", origin: "Torino, Italia", region: "Italia", genre: "Satira & Filosofia", era: "1963", verdict: "wanders like", hasSpark: true,
+                vec: [2,4,3,3,5,4],
+                avatar: { bg: "#0F766E", outfit: "coat", outfitColor: "#475569", trimColor: "#F59E0B", skin: "#F1D2B8", hair: "curly", hairColor: "#57534E", expr: "joyful", extra: "blush", beard: "mustache", glasses: "none", hat: "beret", prop: "lantern" },
+                sign: "Berretto da manovale e occhi pieni di meraviglia per un fungo sull'asfalto.",
+                method: "Cercare tracce di natura selvaggia e poesia nel cuore della città industriale.",
+                quirk: "Le sue geniali trovate per migliorare la vita di famiglia finiscono quasi sempre in esilaranti disastri.",
+                personality: "Candido, poetico e pieno di meraviglia: non si arrende mai al grigiore e trova magia ovunque.",
+                pairing: "Bicicletta sgangherata, cestino da picnic e cielo d'autunno."
+            },
+            {
+                id: 24, name: "Enea", work: "Eneide (Virgilio)", origin: "Roma, Italia", region: "Italia", genre: "Epica & Mito", era: "I sec. a.C.", verdict: "wanders like", hasSpark: true,
+                vec: [4,4,5,2,5,4],
+                avatar: { bg: "#7F1D1D", outfit: "armor", outfitColor: "#B45309", trimColor: "#FDE68A", skin: "#E8BE9A", hair: "short", hairColor: "#3F2305", expr: "calm", extra: "none", beard: "full", glasses: "none", hat: "greekHelm", prop: "sword" },
+                sign: "Elmo troiano, scudo forgiato da Vulcano e il peso nobile della pietas.",
+                method: "Mettere il dovere e il bene della propria gente davanti ai desideri personali.",
+                quirk: "Soffre profondamente nel lasciare Didone a Cartagine, ma prosegue il viaggio verso il destino.",
+                personality: "Responsabile, leale e resiliente: è la persona su cui tutti possono contare quando il mondo crolla.",
+                pairing: "Scudo forgiato, bussola stellare e senso del dovere."
+            },
+            {
+                id: 25, name: "Virgilio", work: "Divina Commedia (Dante Alighieri)", origin: "Mantova / Roma, Italia", region: "Italia", genre: "Epica & Mito", era: "I sec. a.C.", verdict: "deduces like", hasSpark: true,
+                vec: [5,3,4,2,5,4],
+                avatar: { bg: "#064E3B", outfit: "toga", outfitColor: "#FCFBF7", trimColor: "#D97706", skin: "#F1D2B8", hair: "short", hairColor: "#78716C", expr: "calm", extra: "none", beard: "none", glasses: "none", hat: "laurel", prop: "scroll" },
+                sign: "Toga romana, corona d'alloro e voce pacata della ragione.",
+                method: "Guidare chi si è smarrito nella selva oscura con saggezza, misura e pazienza.",
+                quirk: "Scompare silenziosamente sulla cima del Purgatorio proprio quando il suo discepolo non ha più bisogno di guida.",
+                personality: "Saggio, equilibrato e rassicurante: è il mentore perfetto che trova sempre le parole giuste nei momenti bui.",
+                pairing: "Rotolo di pergamena, sentiero illuminato e conversazione profonda."
+            },
+
+            // --- EUROPA (30) ---
+            {
+                id: 26, name: "Sherlock Holmes", work: "Le avventure di Sherlock Holmes (Arthur Conan Doyle)", origin: "Londra, Regno Unito", region: "Europa", genre: "Mistero & Gotico", era: "1887", verdict: "deduces like", hasSpark: true,
+                vec: [5,3,4,4,2,2],
+                avatar: { bg: "#064E3B", outfit: "coat", outfitColor: "#57534E", trimColor: "#D97706", skin: "#F3D9C3", hair: "short", hairColor: "#1E1B18", expr: "intense", extra: "none", beard: "none", glasses: "none", hat: "deerstalker", prop: "pipe" },
+                sign: "Cappello deerstalker, pipa ricurva e sguardo che legge una vita da una scarpa.",
+                method: "Eliminare l'impossibile: ciò che resta, per quanto improbabile, deve essere la verità.",
+                quirk: "Suona il violino alle tre di notte e conosce 140 tipi diversi di cenere di tabacco.",
+                personality: "Geniale, eccentrico e fulmineo: nota in tre secondi ciò che agli altri sfugge per tutta la vita.",
+                pairing: "Pipa ricurva, violino e nebbia di Baker Street."
+            },
+            {
+                id: 27, name: "Amleto", work: "Amleto (William Shakespeare)", origin: "Danimarca / Regno Unito", region: "Europa", genre: "Tragedia & Dramma", era: "1601", verdict: "broods like", hasSpark: true,
+                vec: [5,4,3,4,3,2],
+                avatar: { bg: "#1E1B18", outfit: "doublet", outfitColor: "#1C1917", trimColor: "#94A3B8", skin: "#F3E1D2", hair: "shoulder", hairColor: "#292524", expr: "melancholy", extra: "none", beard: "none", glasses: "none", hat: "beret", prop: "skull" },
+                sign: "Velluto nero di Elsinore e il teschio di Yorick tra le mani.",
+                method: "Analizzare ogni dettaglio mille volte e usare il teatro per smascherare le bugie.",
+                quirk: "Mette in scena uno spettacolo davanti allo zio solo per osservarne la reazione colpevole.",
+                personality: "Profondo, ironico e iper-riflessivo: fa domande scomode e pensa tre passi avanti a tutti.",
+                pairing: "Teschio di Yorick, mantello nero e un monologo a mezzanotte."
+            },
+            {
+                id: 28, name: "Don Chisciotte", work: "Don Chisciotte della Mancia (Miguel de Cervantes)", origin: "Spagna", region: "Europa", genre: "Satira & Filosofia", era: "1605", verdict: "dares like", hasSpark: true,
+                vec: [2,5,5,5,5,4],
+                avatar: { bg: "#B45309", outfit: "armor", outfitColor: "#78716C", trimColor: "#D97706", skin: "#EBC5A3", hair: "wild", hairColor: "#A8A29E", expr: "joyful", extra: "none", beard: "pointed", glasses: "none", hat: "barberBasin", prop: "book" },
+                sign: "Bacinella da barbiere come elmo, pizzetto a punta e sogni più grandi dei mulini.",
+                method: "Seguire l'ideale più puro senza curarsi di sembrare folle agli occhi del mondo.",
+                quirk: "Ha letto così tanti romanzi cavallereschi da convincersi di essere l'ultimo difensore della giustizia.",
+                personality: "Sognatore incallito, generoso e irresistibile: il mondo ha disperatamente bisogno della sua follia gentile.",
+                pairing: "Elmo da barbiere, ronzino fedele e una libreria stracolma."
+            },
+            {
+                id: 29, name: "Elizabeth Bennet", work: "Orgoglio e Pregiudizio (Jane Austen)", origin: "Inghilterra, Regno Unito", region: "Europa", genre: "Romanzo & Passione", era: "1813", verdict: "charms like", hasSpark: true,
+                vec: [5,4,4,4,4,5],
+                avatar: { bg: "#0F766E", outfit: "gown", outfitColor: "#1B4332", trimColor: "#FDE68A", skin: "#F7DFC9", hair: "curly", hairColor: "#451A03", expr: "smirk", extra: "blush", beard: "none", glasses: "none", hat: "bonnet", prop: "book" },
+                sign: "Cappellino Regency, occhi vivaci e battute capaci di zittire qualsiasi salotto.",
+                method: "Smontare la superbia altrui con ironia e imparare a rivedere i propri pregiudizi.",
+                quirk: "Cammina per tre miglia nel fango pur di andare a trovare la sorella malata, scandalizzando l'alta società.",
+                personality: "Arguta, vivace e autentica: conquista tutti con la sua intelligenza e ride delle ipocrisie sociali.",
+                pairing: "Passeggiata in campagna, romanzo in borsa e un tè ben caldo."
+            },
+            {
+                id: 30, name: "Jane Eyre", work: "Jane Eyre (Charlotte Brontë)", origin: "Inghilterra, Regno Unito", region: "Europa", genre: "Mistero & Gotico", era: "1847", verdict: "rebels like", hasSpark: true,
+                vec: [4,5,5,5,5,2],
+                avatar: { bg: "#4C0519", outfit: "gown", outfitColor: "#334155", trimColor: "#E2E8F0", skin: "#F4DFCD", hair: "bun", hairColor: "#3F2A1D", expr: "stern", extra: "none", beard: "none", glasses: "none", hat: "bonnet", prop: "lantern" },
+                sign: "Abito austero, lanterna nella notte di Thornfield e spirito libero.",
+                method: "Restare fedele a se stessa anche quando il cuore vorrebbe cedere.",
+                quirk: "Dice a Mr. Rochester: 'Non sono un uccello e nessuna rete mi intrappola: sono un essere umano libero'.",
+                personality: "Forte, sensibile e orgogliosamente indipendente: non accetta mai meno del rispetto che merita.",
+                pairing: "Brughiera ventosa, quaderno di acquerelli e luce di candela."
+            },
+            {
+                id: 31, name: "Conte Dracula", work: "Dracula (Bram Stoker)", origin: "Transilvania, Romania", region: "Europa", genre: "Mistero & Gotico", era: "1897", verdict: "plots like", hasSpark: true,
+                vec: [5,4,4,4,1,3],
+                avatar: { bg: "#4C0519", outfit: "cape", outfitColor: "#0F172A", trimColor: "#991B1B", skin: "#E7E5E4", hair: "sidepart", hairColor: "#0F172A", expr: "mysterious", extra: "fangs", beard: "none", glasses: "none", hat: "none", prop: "key" },
+                sign: "Mantello dal colletto alto, pallore lunare e canini impeccabili.",
+                method: "Pianificare nei minimi dettagli l'arrivo a Londra studiando orari ferroviari e diritto.",
+                quirk: "Non beve mai vino, ma offre cene luculliane ai suoi ospiti nel castello sui Carpazi.",
+                personality: "Carismatico, misterioso e notturno: ha un fascino antico che attira e mette in guardia allo stesso tempo.",
+                pairing: "Mantello foderato di rosso, castello tra la nebbia e luna piena."
+            },
+            {
+                id: 32, name: "Creatura di Frankenstein", work: "Frankenstein (Mary Shelley)", origin: "Ginevra / Regno Unito", region: "Europa", genre: "Mistero & Gotico", era: "1818", verdict: "broods like", hasSpark: false,
+                vec: [3,5,4,5,5,1],
+                avatar: { bg: "#1E293B", outfit: "coat", outfitColor: "#3F3F46", trimColor: "#78716C", skin: "#CBD5C0", hair: "short", hairColor: "#18181B", expr: "melancholy", extra: "scars", beard: "none", glasses: "none", hat: "none", prop: "lantern" },
+                sign: "Cicatrici sul volto e un'anima sensibile che legge Milton e Goethe.",
+                method: "Cercare affetto e comprensione in un mondo che si ferma alle apparenze.",
+                quirk: "Impara a parlare e a leggere spiando una famiglia di contadini attraverso una fessura nel muro.",
+                personality: "Profondo, sensibile e incompreso: dietro l'aspetto imponente nasconde un bisogno immenso di empatia.",
+                pairing: "Ghiacciai alpini, libro di poesie e una lanterna nella neve."
+            },
+            {
+                id: 33, name: "Edmond Dantès", work: "Il conte di Montecristo (Alexandre Dumas)", origin: "Francia", region: "Europa", genre: "Avventura & Viaggio", era: "1844", verdict: "plots like", hasSpark: true,
+                vec: [5,5,5,5,3,3],
+                avatar: { bg: "#1E1B18", outfit: "cape", outfitColor: "#1E293B", trimColor: "#F59E0B", skin: "#EBC8AA", hair: "wavy", hairColor: "#1C1917", expr: "intense", extra: "none", beard: "goatee", glasses: "none", hat: "tricorn", prop: "sword" },
+                sign: "Mantello del Conte di Montecristo, sguardo d'acciaio e pazienza sovrumana.",
+                method: "Attendere per anni, studiare ogni avversario e colpire con eleganza teatrale.",
+                quirk: "Conclude la sua epopea ricordando che tutta la saggezza umana sta in due parole: 'Attendere e sperare'.",
+                personality: "Strategico, carismatico e inarrestabile: non dimentica né i torti né chi gli ha teso una mano.",
+                pairing: "Mappa dell'isola di Montecristo, mantello elegante e scacchiera."
+            },
+            {
+                id: 34, name: "Jean Valjean", work: "I Miserabili (Victor Hugo)", origin: "Francia", region: "Europa", genre: "Romanzo & Passione", era: "1862", verdict: "rebels like", hasSpark: true,
+                vec: [3,5,5,4,5,3],
+                avatar: { bg: "#064E3B", outfit: "coat", outfitColor: "#334155", trimColor: "#CBD5E1", skin: "#EBC5A3", hair: "short", hairColor: "#D6D3D1", expr: "calm", extra: "none", beard: "sideburns", glasses: "none", hat: "none", prop: "lantern" },
+                sign: "Candelieri d'argento e forza inesauribile al servizio degli ultimi.",
+                method: "Rispondere all'ingiustizia del mondo con una bontà più forte di qualsiasi catena.",
+                quirk: "Conserva per tutta la vita i candelieri d'argento regalatigli dal vescovo Myriel.",
+                personality: "Generoso, fortissimo e protettivo: ha conosciuto il buio ma sceglie ogni giorno di essere una luce per gli altri.",
+                pairing: "Candelieri d'argento, pane condiviso e una coscienza limpida."
+            },
+            {
+                id: 35, name: "Emma Bovary", work: "Madame Bovary (Gustave Flaubert)", origin: "Francia", region: "Europa", genre: "Romanzo & Passione", era: "1856", verdict: "loves like", hasSpark: false,
+                vec: [3,5,3,4,3,4],
+                avatar: { bg: "#7F1D1D", outfit: "gown", outfitColor: "#991B1B", trimColor: "#FDE68A", skin: "#F7DFC9", hair: "updo", hairColor: "#1C1917", expr: "melancholy", extra: "earrings", beard: "none", glasses: "none", hat: "none", prop: "book" },
+                sign: "Romanzo romantico sempre tra le mani e sguardo rivolto a un altrove scintillante.",
+                method: "Fuggire dalla noia provinciale cercando continuamente emozioni più grandi della realtà.",
+                quirk: "Ha dato il proprio nome a un vero fenomeno psicologico: il 'bovarismo'.",
+                personality: "Romantica, inquieta e assetata di bellezza: detesta la routine e sogna sempre un amore da romanzo.",
+                pairing: "Romanzo d'appendice, abito di velluto e una lettera profumata."
+            },
+            {
+                id: 36, name: "Cyrano de Bergerac", work: "Cyrano de Bergerac (Edmond Rostand)", origin: "Francia", region: "Europa", genre: "Tragedia & Dramma", era: "1897", verdict: "charms like", hasSpark: true,
+                vec: [5,5,5,5,4,4],
+                avatar: { bg: "#7F1D1D", outfit: "doublet", outfitColor: "#5C131F", trimColor: "#F59E0B", skin: "#F1D0B3", hair: "shoulder", hairColor: "#3F2305", expr: "smirk", extra: "longNose", beard: "mustache", glasses: "none", hat: "cavalier", prop: "quill" },
+                sign: "Cappello piumato da guascone, naso celebre e 'panache' incrollabile.",
+                method: "Combattere con la spada e con le rime, difendendo sempre la propria libertà di spirito.",
+                quirk: "Scrive lettere d'amore sublimi per conto di un altro pur di rendere felice la donna che ama.",
+                personality: "Brillante, generoso e fieramente anticonformista: non si vende mai e incanta tutti con le parole.",
+                pairing: "Cappello piumato, spada affilata e versi improvvisati."
+            },
+            {
+                id: 37, name: "D'Artagnan", work: "I tre moschettieri (Alexandre Dumas)", origin: "Francia", region: "Europa", genre: "Avventura & Viaggio", era: "1844", verdict: "dares like", hasSpark: true,
+                vec: [4,5,5,4,4,5],
+                avatar: { bg: "#1E3A8A", outfit: "doublet", outfitColor: "#1E40AF", trimColor: "#FDE68A", skin: "#EBC5A3", hair: "wavy", hairColor: "#451A03", expr: "joyful", extra: "none", beard: "goatee", glasses: "none", hat: "tricorn", prop: "sword" },
+                sign: "Casacca da moschettiere, pizzetto guascone e spada sempre pronta.",
+                method: "Buttarsi nell'azione con entusiasmo, lealtà assoluta e un pizzico di faccia tosta.",
+                quirk: "Nel suo primo giorno a Parigi riesce a sfidare a duello Athos, Porthos e Aramis prima di pranzo.",
+                personality: "Energico, leale e trascinatore: 'Uno per tutti, tutti per uno' non è uno slogan, è il suo stile di vita.",
+                pairing: "Stivali da viaggio, piuma sul cappello e brindisi tra amici."
+            },
+            {
+                id: 38, name: "Hercule Poirot", work: "I romanzi di Poirot (Agatha Christie)", origin: "Belgio / Regno Unito", region: "Europa", genre: "Mistero & Gotico", era: "1920", verdict: "deduces like", hasSpark: true,
+                vec: [5,2,3,2,4,4],
+                avatar: { bg: "#1E293B", outfit: "suit", outfitColor: "#292524", trimColor: "#F59E0B", skin: "#F3D5BC", hair: "short", hairColor: "#1C1917", expr: "smirk", extra: "none", beard: "handlebar", glasses: "none", hat: "bowler", prop: "magnifier" },
+                sign: "Baffi a manubrio simmetrici, bombetta impeccabile e 'celluline grigie'.",
+                method: "Ordine, metodo e psicologia: risolvere i delitti comodamente seduto in poltrona.",
+                quirk: "Non sopporta gli oggetti storti e si offende mortalmente se qualcuno lo scambia per francese.",
+                personality: "Metodico, vanitoso e geniale: ama il comfort, la simmetria e smascherare i colpevoli con stile.",
+                pairing: "Cioccolata calda, lente d'ingrandimento e simmetria perfetta."
+            },
+            {
+                id: 39, name: "Dorian Gray", work: "Il ritratto di Dorian Gray (Oscar Wilde)", origin: "Londra, Regno Unito", region: "Europa", genre: "Mistero & Gotico", era: "1890", verdict: "charms like", hasSpark: true,
+                vec: [4,5,2,4,2,5],
+                avatar: { bg: "#4C0519", outfit: "suit", outfitColor: "#1E1B18", trimColor: "#F59E0B", skin: "#F8E3D0", hair: "wavy", hairColor: "#D97706", expr: "smirk", extra: "blush", beard: "none", glasses: "none", hat: "topHat", prop: "mirror" },
+                sign: "Cilindro vittoriano, specchio dorato e giovinezza eterna.",
+                method: "Trasformare la propria vita in un'opera d'arte tra salotti, bellezza e piaceri.",
+                quirk: "Riesce a resistere a tutto, tranne che alle tentazioni.",
+                personality: "Sofisticato, vanitoso e irresistibile: ama la bellezza sopra ogni cosa e sa come incantare un intero salotto.",
+                pairing: "Cornice dorata, fiore all'occhiello e un aforisma pungente."
+            },
+            {
+                id: 40, name: "Anna Karenina", work: "Anna Karenina (Lev Tolstoj)", origin: "Russia", region: "Europa", genre: "Romanzo & Passione", era: "1877", verdict: "loves like", hasSpark: true,
+                vec: [3,5,4,5,4,4],
+                avatar: { bg: "#7F1D1D", outfit: "gown", outfitColor: "#1E1B18", trimColor: "#FDE68A", skin: "#F7DFC9", hair: "updo", hairColor: "#292524", expr: "intense", extra: "earrings", beard: "none", glasses: "none", hat: "veil", prop: "fan" },
+                sign: "Abito di velluto nero, velo aristocratico e passione che sfida l'alta società.",
+                method: "Seguire la verità del proprio cuore anche quando il mondo intero le volta le spalle.",
+                quirk: "Con la sua sola presenza riesce a far risplendere qualsiasi sala da ballo di Mosca o San Pietroburgo.",
+                personality: "Elegante, sincera e travolgente: non sopporta le finzioni e vive l'amore come una scelta assoluta.",
+                pairing: "Abito di velluto nero, neve di San Pietroburgo e musica di valzer."
+            },
+            {
+                id: 41, name: "Raskolnikov", work: "Delitto e castigo (Fëdor Dostoevskij)", origin: "Russia", region: "Europa", genre: "Tragedia & Dramma", era: "1866", verdict: "broods like", hasSpark: false,
+                vec: [4,5,3,5,3,1],
+                avatar: { bg: "#292524", outfit: "coat", outfitColor: "#44403C", trimColor: "#A8A29E", skin: "#EFE0D1", hair: "wild", hairColor: "#3F2A1D", expr: "intense", extra: "none", beard: "none", glasses: "none", hat: "none", prop: "lantern" },
+                sign: "Cappotto logoro di San Pietroburgo e febbre filosofica nello sguardo.",
+                method: "Elaborare teorie estreme nella propria stanza fino a scontrarsi con la coscienza.",
+                quirk: "Nonostante l'orgoglio intellettuale, compie continui gesti di compassione verso gli sconosciuti.",
+                personality: "Cerebrale, intenso e tormentato: vive tutto dentro la propria testa ma ha un'anima più sensibile di quanto ammetta.",
+                pairing: "Stanza spoglia, tè nero bollente e notti bianche."
+            },
+            {
+                id: 42, name: "Principe Myškin", work: "L'idiota (Fëdor Dostoevskij)", origin: "Russia", region: "Europa", genre: "Romanzo & Passione", era: "1869", verdict: "charms like", hasSpark: true,
+                vec: [2,4,4,3,5,4],
+                avatar: { bg: "#0F766E", outfit: "suit", outfitColor: "#57534E", trimColor: "#FCFBF7", skin: "#F5DFC9", hair: "short", hairColor: "#B45309", expr: "calm", extra: "none", beard: "goatee", glasses: "none", hat: "none", prop: "quill" },
+                sign: "Sguardo trasparente e la convinzione che la bellezza salverà il mondo.",
+                method: "Comprendere e perdonare chiunque con una sincerità disarmante.",
+                quirk: "È un calligrafo eccezionale e legge l'animo delle persone osservandone il volto.",
+                personality: "Empatico, disarmante e trasparente: la sua bontà autentica mette in crisi ogni opportunismo.",
+                pairing: "Penna calligrafica, treno d'inverno e uno sguardo senza giudizio."
+            },
+            {
+                id: 43, name: "Faust", work: "Faust (Johann Wolfgang von Goethe)", origin: "Germania", region: "Europa", genre: "Tragedia & Dramma", era: "1808", verdict: "deduces like", hasSpark: true,
+                vec: [5,5,4,5,3,3],
+                avatar: { bg: "#4C0519", outfit: "robe", outfitColor: "#3B0764", trimColor: "#F59E0B", skin: "#F1D2B8", hair: "shoulder", hairColor: "#94A3B8", expr: "intense", extra: "none", beard: "full", glasses: "round", hat: "beret", prop: "book" },
+                sign: "Toga da studioso, occhiali tondi e sete insaziabile di conoscenza.",
+                method: "Non accontentarsi mai delle risposte facili e spingere l'esperienza oltre ogni confine.",
+                quirk: "Promette la sua anima solo se riuscirà mai a dire a un attimo: 'Fermati, sei così bello!'.",
+                personality: "Ambizioso, curioso e inquieto: vuole sapere, vivere e provare tutto senza mai fermarsi.",
+                pairing: "Studio pieno di tomi antichi, clessidra e una domanda infinita."
+            },
+            {
+                id: 44, name: "Mefistofele", work: "Faust (Johann Wolfgang von Goethe)", origin: "Germania", region: "Europa", genre: "Satira & Filosofia", era: "1808", verdict: "plots like", hasSpark: true,
+                vec: [5,4,4,5,1,5],
+                avatar: { bg: "#7F1D1D", outfit: "cape", outfitColor: "#991B1B", trimColor: "#1E1B18", skin: "#E7D3C5", hair: "short", hairColor: "#1E1B18", expr: "smirk", extra: "none", beard: "pointed", glasses: "none", hat: "hood", prop: "scroll" },
+                sign: "Barbetta a punta, sorriso ironico e un contratto sempre pronto.",
+                method: "Mettere alla prova gli esseri umani con cinismo elegante e battute affilate.",
+                quirk: "Si definisce 'una parte di quella forza che vuole sempre il male e opera sempre il bene'.",
+                personality: "Brillante, provocatore e teatrale: ama i dibattiti accesi e sa esattamente dove colpire con l'ironia.",
+                pairing: "Pergamena arrotolata, calice rosso e una scommessa filosofica."
+            },
+            {
+                id: 45, name: "Gregor Samsa", work: "La metamorfosi (Franz Kafka)", origin: "Praga, Boemia", region: "Europa", genre: "Mistero & Gotico", era: "1915", verdict: "broods like", hasSpark: false,
+                vec: [2,3,3,2,5,1],
+                avatar: { bg: "#475569", outfit: "suit", outfitColor: "#334155", trimColor: "#94A3B8", skin: "#E5D5C5", hair: "sidepart", hairColor: "#292524", expr: "melancholy", extra: "none", beard: "none", glasses: "round", hat: "none", prop: "watch" },
+                sign: "Orologio da taschino per non perdere il treno, persino dopo una metamorfosi.",
+                method: "Sacrificarsi in silenzio per il dovere familiare anche nelle circostanze più assurde.",
+                quirk: "La sua prima preoccupazione dopo essersi svegliato insetto è non fare tardi al lavoro.",
+                personality: "Sensibile, responsabile fino all'eccesso e incompreso: ha un cuore enorme nascosto sotto una corazza.",
+                pairing: "Sveglia sul comodino, musica di violino e una stanza silenziosa."
+            },
+            {
+                id: 46, name: "Il Piccolo Principe", work: "Il Piccolo Principe (Antoine de Saint-Exupéry)", origin: "Francia", region: "Europa", genre: "Satira & Filosofia", era: "1943", verdict: "wanders like", hasSpark: true,
+                vec: [3,5,4,3,5,4],
+                avatar: { bg: "#1E3A8A", outfit: "coat", outfitColor: "#064E3B", trimColor: "#F59E0B", skin: "#F8E1CC", hair: "curly", hairColor: "#F59E0B", expr: "calm", extra: "blush", beard: "none", glasses: "none", hat: "none", prop: "rose" },
+                sign: "Capelli dorati, sciarpa al vento e una rosa unica al mondo.",
+                method: "Guardare il mondo con gli occhi del cuore e fare domande semplici che spiazzano tutti.",
+                quirk: "Non risponde mai alle domande che gli vengono fatte, ma non dimentica mai quelle che fa lui.",
+                personality: "Puro, curioso e profondamente saggio: ti insegna ad addomesticare il tempo e a curare la tua rosa.",
+                pairing: "Sciarpa gialla, una rosa sotto la campana di vetro e stelle nel deserto."
+            },
+            {
+                id: 47, name: "Arsène Lupin", work: "Arsène Lupin, ladro gentiluomo (Maurice Leblanc)", origin: "Parigi, Francia", region: "Europa", genre: "Mistero & Gotico", era: "1907", verdict: "plots like", hasSpark: true,
+                vec: [5,4,5,5,3,5],
+                avatar: { bg: "#1E1B18", outfit: "cape", outfitColor: "#0F172A", trimColor: "#FDE68A", skin: "#F3D3B8", hair: "sidepart", hairColor: "#292524", expr: "smirk", extra: "none", beard: "none", glasses: "monocle", hat: "topHat", prop: "mask" },
+                sign: "Cilindro, monocolo e biglietto da visita lasciato sul luogo del colpo.",
+                method: "Beffare la polizia con travestimenti geniali, eleganza impeccabile e zero violenza.",
+                quirk: "Avvisa spesso le sue vittime in anticipo del giorno e dell'ora esatta in cui le deruberà.",
+                personality: "Brillante, ironico e inafferrabile: trasforma ogni sfida in un gioco d'intelligenza ad alta quota.",
+                pairing: "Monocolo, cilindro nero e un biglietto da visita impeccabile."
+            },
+            {
+                id: 48, name: "Fantasma dell'Opera", work: "Il fantasma dell'Opera (Gaston Leroux)", origin: "Parigi, Francia", region: "Europa", genre: "Mistero & Gotico", era: "1910", verdict: "loves like", hasSpark: true,
+                vec: [5,5,4,5,2,1],
+                avatar: { bg: "#4C0519", outfit: "cape", outfitColor: "#18181B", trimColor: "#991B1B", skin: "#ECE8E1", hair: "sidepart", hairColor: "#0F172A", expr: "mysterious", extra: "none", beard: "none", glasses: "halfMask", hat: "topHat", prop: "violin" },
+                sign: "Mezza maschera bianca, mantello nero e musica che risuona nei sotterranei.",
+                method: "Costruire un regno segreto sotto il teatro dove arte e passione regnano sovrane.",
+                quirk: "Pretende che il palco numero 5 dell'Opéra di Parigi resti sempre riservato a lui.",
+                personality: "Geniale, solitario e drammaticamente romantico: sente la musica e l'amore con un'intensità travolgente.",
+                pairing: "Violino, candelabri sul lago sotterraneo e una rosa con nastro nero."
+            },
+            {
+                id: 49, name: "Phileas Fogg", work: "Il giro del mondo in 80 giorni (Jules Verne)", origin: "Londra, Regno Unito", region: "Europa", genre: "Avventura & Viaggio", era: "1872", verdict: "dares like", hasSpark: true,
+                vec: [5,2,5,3,4,3],
+                avatar: { bg: "#064E3B", outfit: "suit", outfitColor: "#1E3A8A", trimColor: "#F59E0B", skin: "#F3D5BC", hair: "sidepart", hairColor: "#78350F", expr: "calm", extra: "none", beard: "sideburns", glasses: "none", hat: "topHat", prop: "watch" },
+                sign: "Cronometro al secondo, cilindro inglese e flemma olimpica.",
+                method: "Scommettere l'impossibile e affrontarlo con precisione matematica e sangue freddo.",
+                quirk: "Vince la scommessa grazie al fuso orario guadagnato viaggiando verso est.",
+                personality: "Imperturbabile, puntuale e generoso: non perde mai la calma nemmeno su un elefante o su un treno in corsa.",
+                pairing: "Orologio da taschino, mappa del mondo e una tazza di tè alle cinque."
+            },
+            {
+                id: 50, name: "Capitano Nemo", work: "Ventimila leghe sotto i mari (Jules Verne)", origin: "Europa / Oceani", region: "Europa", genre: "Avventura & Viaggio", era: "1870", verdict: "rebels like", hasSpark: true,
+                vec: [5,4,5,5,3,1],
+                avatar: { bg: "#0F766E", outfit: "sailor", outfitColor: "#1E293B", trimColor: "#F59E0B", skin: "#D9A077", hair: "wavy", hairColor: "#1C1917", expr: "stern", extra: "none", beard: "full", glasses: "none", hat: "sailorCap", prop: "compass" },
+                sign: "Berretto da comandante del Nautilus e sguardo rivolto agli abissi.",
+                method: "Tagliare i ponti con la terraferma per vivere libero tra scienza, musica e oceani.",
+                quirk: "Suona l'organo a canne dentro il sottomarino mentre osserva le foreste sottomarine.",
+                personality: "Visionario, fiero e riservato: ama la libertà e la conoscenza più di qualsiasi convenzione terrestre.",
+                pairing: "Bussola d'ottone, biblioteca sottomarina e abissi blu."
+            },
+            {
+                id: 51, name: "Lady Macbeth", work: "Macbeth (William Shakespeare)", origin: "Scozia, Regno Unito", region: "Europa", genre: "Tragedia & Dramma", era: "1606", verdict: "plots like", hasSpark: true,
+                vec: [5,5,4,5,1,3],
+                avatar: { bg: "#4C0519", outfit: "gown", outfitColor: "#4C0519", trimColor: "#F59E0B", skin: "#F3DFCE", hair: "updo", hairColor: "#1C1917", expr: "stern", extra: "none", beard: "none", glasses: "none", hat: "crown", prop: "dagger" },
+                sign: "Corona reale scozzese, pugnale e determinazione glaciale.",
+                method: "Pianificare la scalata al potere con nervi d'acciaio e volontà inflessibile.",
+                quirk: "Nel celebre sonnambulismo cerca invano di lavare via una macchia invisibile dalle mani.",
+                personality: "Ambiziosa, magnetica e volitiva: quando decide un obiettivo, la sua forza di volontà muove le montagne.",
+                pairing: "Candela tremolante, corona d'oro e nebbia scozzese."
+            },
+            {
+                id: 52, name: "Giulietta Capuleti", work: "Romeo e Giulietta (William Shakespeare)", origin: "Verona / Regno Unito", region: "Europa", genre: "Tragedia & Dramma", era: "1597", verdict: "loves like", hasSpark: true,
+                vec: [4,5,5,5,4,4],
+                avatar: { bg: "#991B1B", outfit: "gown", outfitColor: "#BE123C", trimColor: "#FDE68A", skin: "#F8E1CC", hair: "long", hairColor: "#78350F", expr: "calm", extra: "blush", beard: "none", glasses: "none", hat: "none", prop: "rose" },
+                sign: "Rosa cremisi sul balcone e coraggio più grande di qualsiasi faida.",
+                method: "Seguire il cuore con una lucidità e una decisione molto più mature della sua età.",
+                quirk: "È lei a prendere le decisioni più pratiche e coraggiose, inclusa la fiala del sonno apparente.",
+                personality: "Romantica, decisa e coraggiosa: non si lascia intimidire dagli ostacoli e ama senza mezze misure.",
+                pairing: "Balcone al chiaro di luna, rosa rossa e una promessa eterna."
+            },
+            {
+                id: 53, name: "Ulisse", work: "Odissea (Omero)", origin: "Itaca, Grecia", region: "Europa", genre: "Epica & Mito", era: "VIII sec. a.C.", verdict: "plots like", hasSpark: true,
+                vec: [5,4,5,4,3,4],
+                avatar: { bg: "#1E3A8A", outfit: "armor", outfitColor: "#B45309", trimColor: "#FDE68A", skin: "#E5BA93", hair: "curly", hairColor: "#3F2305", expr: "smirk", extra: "none", beard: "longBeard", glasses: "none", hat: "greekHelm", prop: "compass" },
+                sign: "Elmo greco, barba da navigatore e 'multiforme ingegno'.",
+                method: "Uscire dai guai impossibili con l'intelligenza, il travestimento e un piano B geniale.",
+                quirk: "Si fa legare all'albero maestro pur di ascoltare il canto delle Sirene senza rinunciare alla curiosità.",
+                personality: "Astuto, curioso e inarrestabile: non c'è labirinto o tempesta da cui non riesca a trovare una via d'uscita.",
+                pairing: "Mappa nautica, arco teso e vento del Mediterraneo."
+            },
+            {
+                id: 54, name: "Penelope", work: "Odissea (Omero)", origin: "Itaca, Grecia", region: "Europa", genre: "Epica & Mito", era: "VIII sec. a.C.", verdict: "plots like", hasSpark: true,
+                vec: [5,4,4,3,4,3],
+                avatar: { bg: "#064E3B", outfit: "toga", outfitColor: "#FCFBF7", trimColor: "#0F766E", skin: "#F1D0B3", hair: "braids", hairColor: "#292524", expr: "calm", extra: "earrings", beard: "none", glasses: "none", hat: "veil", prop: "ring" },
+                sign: "Tela tessuta di giorno e disfatta di notte per tenere in scacco cento pretendenti.",
+                method: "Pazienza strategica, sangue freddo e un'astuzia pari a quella di Ulisse.",
+                quirk: "Mette alla prova persino Ulisse tornato a casa con il trucco del letto scavato nell'ulivo.",
+                personality: "Intelligente, fedele e imperturbabile: non si fa mai mettere fretta e vince sempre sul lungo periodo.",
+                pairing: "Telaio in legno, tè caldo e una strategia impeccabile."
+            },
+            {
+                id: 55, name: "Antigone", work: "Antigone (Sofocle)", origin: "Tebe, Grecia", region: "Europa", genre: "Tragedia & Dramma", era: "442 a.C.", verdict: "rebels like", hasSpark: true,
+                vec: [3,5,5,5,5,2],
+                avatar: { bg: "#7F1D1D", outfit: "toga", outfitColor: "#7F1D1D", trimColor: "#FDE68A", skin: "#F1D2B8", hair: "long", hairColor: "#1E1B18", expr: "stern", extra: "none", beard: "none", glasses: "none", hat: "none", prop: "lantern" },
+                sign: "Sguardo fiero che sfida i decreti del re in nome della coscienza.",
+                method: "Obbedire alle leggi non scritte del cuore a qualsiasi costo, senza compromessi.",
+                quirk: "Afferma con fierezza: 'Sono nata per condividere l'amore, non l'odio'.",
+                personality: "Coraggiosa, integra e irremovibile: quando sa di avere ragione moralmente, non la ferma nessuno.",
+                pairing: "Torcia accesa, voce ferma e principi incrollabili."
+            },
+
+            // --- MONDO (20) ---
+            {
+                id: 56, name: "Capitano Achab", work: "Moby Dick (Herman Melville)", origin: "USA", region: "Mondo", genre: "Avventura & Viaggio", era: "1851", verdict: "dares like", hasSpark: true,
+                vec: [4,5,5,5,1,2],
+                avatar: { bg: "#1E293B", outfit: "sailor", outfitColor: "#1E1B18", trimColor: "#94A3B8", skin: "#DFB895", hair: "wild", hairColor: "#A8A29E", expr: "stern", extra: "scars", beard: "longBeard", glasses: "none", hat: "sailorCap", prop: "harpoon" },
+                sign: "Cicatrice a forma di fulmine, arpione in mano e caccia alla Balena Bianca.",
+                method: "Concentrare ogni fibra dell'essere su un unico, gigantesco obiettivo senza mai voltarsi.",
+                quirk: "Inchioda un doblone d'oro all'albero maestro come premio per chi avvisterà per primo Moby Dick.",
+                personality: "Magnetico, ostinato e titanico: quando si mette in testa una sfida, non lo ferma nemmeno l'oceano.",
+                pairing: "Doblone d'oro, arpione e orizzonte infinito."
+            },
+            {
+                id: 57, name: "Jay Gatsby", work: "Il grande Gatsby (F. Scott Fitzgerald)", origin: "USA", region: "Mondo", genre: "Romanzo & Passione", era: "1925", verdict: "charms like", hasSpark: true,
+                vec: [4,5,4,3,4,5],
+                avatar: { bg: "#064E3B", outfit: "suit", outfitColor: "#FCFBF7", trimColor: "#F59E0B", skin: "#F3D3B8", hair: "sidepart", hairColor: "#B45309", expr: "smirk", extra: "none", beard: "none", glasses: "none", hat: "topHat", prop: "rose" },
+                sign: "Smoking impeccabile, feste leggendarie e sguardo fisso sulla luce verde.",
+                method: "Reinventarsi da zero con un ottimismo sconfinato per inseguire un sogno d'amore.",
+                quirk: "Chiama tutti 'vecchio mio' e ha una biblioteca piena di libri veri che non ha mai aperto.",
+                personality: "Sognatore grandioso, generoso e romantico: crede che il passato si possa sempre ripetere se ci metti abbastanza cuore.",
+                pairing: "Coppa di champagne, luce verde sul molo e musica jazz."
+            },
+            {
+                id: 58, name: "Huckleberry Finn", work: "Le avventure di Huckleberry Finn (Mark Twain)", origin: "USA", region: "Mondo", genre: "Avventura & Viaggio", era: "1884", verdict: "wanders like", hasSpark: true,
+                vec: [5,4,5,5,5,4],
+                avatar: { bg: "#0F766E", outfit: "doublet", outfitColor: "#78350F", trimColor: "#FDE68A", skin: "#EBC5A3", hair: "wild", hairColor: "#92400E", expr: "joyful", extra: "blush", beard: "none", glasses: "none", hat: "strawHat", prop: "compass" },
+                sign: "Cappello di paglia sgualcito, zattera sul Mississippi e coscienza libera.",
+                method: "Cavarsela con l'ingegno pratico e un senso morale tutto suo contro le regole ingiuste.",
+                quirk: "Preferisce 'andare all'inferno' piuttosto che tradire il suo amico Jim.",
+                personality: "Pratico, leale e amante della libertà: non sopporta essere 'civilizzato' ma ha un cuore più grande di tutti.",
+                pairing: "Zattera di legno, cappello di paglia e fiume al tramonto."
+            },
+            {
+                id: 59, name: "Jo March", work: "Piccole donne (Louisa May Alcott)", origin: "USA", region: "Mondo", genre: "Romanzo & Passione", era: "1868", verdict: "rebels like", hasSpark: true,
+                vec: [4,5,5,5,5,4],
+                avatar: { bg: "#7F1D1D", outfit: "gown", outfitColor: "#5C131F", trimColor: "#FDE68A", skin: "#F6DEC9", hair: "bob", hairColor: "#451A03", expr: "joyful", extra: "blush", beard: "none", glasses: "none", hat: "bonnet", prop: "quill" },
+                sign: "Dita sporche d'inchiostro, capelli tagliati per amore e penna instancabile.",
+                method: "Scrivere storie in soffitta mangiando mele e difendere la propria indipendenza.",
+                quirk: "Si taglia e vende i suoi splendidi capelli pur di pagare il viaggio della madre dal padre ferito.",
+                personality: "Creativa, schietta e coraggiosa: ha mille idee in testa, zero peli sulla lingua e un affetto immenso.",
+                pairing: "Soffitta accogliente, penna intinta nell'inchiostro e una mela croccante."
+            },
+            {
+                id: 60, name: "Hester Prynne", work: "La lettera scarlatta (Nathaniel Hawthorne)", origin: "USA", region: "Mondo", genre: "Tragedia & Dramma", era: "1850", verdict: "rebels like", hasSpark: true,
+                vec: [4,5,5,5,5,2],
+                avatar: { bg: "#4C0519", outfit: "gown", outfitColor: "#292524", trimColor: "#DC2626", skin: "#F5DFC9", hair: "long", hairColor: "#1E1B18", expr: "stern", extra: "none", beard: "none", glasses: "none", hat: "bonnet", prop: "rose" },
+                sign: "Lettera 'A' ricamata in filo d'oro e dignità incrollabile davanti a tutti.",
+                method: "Affrontare il giudizio della comunità a testa alta, rispondendo all'odio con la generosità.",
+                quirk: "Ricama il suo marchio con fili così elaborati da trasformarlo in un emblema di fierezza.",
+                personality: "Fiera, resiliente e indipendente: non si lascia mai definire dalle chiacchiere altrui.",
+                pairing: "Ago e filo d'oro, bosco silenzioso e schiena dritta."
+            },
+            {
+                id: 61, name: "Holden Caulfield", work: "Il giovane Holden (J.D. Salinger)", origin: "USA", region: "Mondo", genre: "Satira & Filosofia", era: "1951", verdict: "broods like", hasSpark: false,
+                vec: [3,4,3,5,4,2],
+                avatar: { bg: "#7F1D1D", outfit: "coat", outfitColor: "#44403C", trimColor: "#991B1B", skin: "#F3D3B8", hair: "short", hairColor: "#292524", expr: "melancholy", extra: "none", beard: "none", glasses: "none", hat: "deerstalker", prop: "cigarette" },
+                sign: "Cappello rosso da cacciatore e allergia cronica agli 'impostori'.",
+                method: "Smontare ogni ipocrisia degli adulti e proteggere l'innocenza dei più piccoli.",
+                quirk: "Si chiede continuamente dove vadano a finire le anatre di Central Park quando il laghetto ghiaccia.",
+                personality: "Cinico a parole ma tenerissimo dentro: detesta la falsità e vorrebbe solo salvare le persone dal precipizio.",
+                pairing: "Cappello rosso da cacciatore, panchina a Central Park e valigia."
+            },
+            {
+                id: 62, name: "Atticus Finch", work: "Il buio oltre la siepe (Harper Lee)", origin: "USA", region: "Mondo", genre: "Romanzo & Passione", era: "1960", verdict: "deduces like", hasSpark: true,
+                vec: [5,3,5,4,5,4],
+                avatar: { bg: "#064E3B", outfit: "suit", outfitColor: "#475569", trimColor: "#F8FAFC", skin: "#F1D2B8", hair: "sidepart", hairColor: "#78716C", expr: "calm", extra: "none", beard: "none", glasses: "round", hat: "none", prop: "book" },
+                sign: "Occhiali tondi, voce calma e coraggio morale che non vacilla mai.",
+                method: "Mettersi nei panni degli altri prima di giudicare e difendere la giustizia anche da solo.",
+                quirk: "Insegna ai figli che il vero coraggio non è avere un fucile in mano, ma lottare comunque per ciò che è giusto.",
+                personality: "Saggio, equilibrato e incrollabile: è il punto di riferimento morale che tutti vorrebbero avere accanto.",
+                pairing: "Occhiali da lettura, veranda d'estate e codice civile."
+            },
+            {
+                id: 63, name: "Shahrazād", work: "Le mille e una notte (Tradizione arabo-persiana)", origin: "Persia / Baghdad, Iraq", region: "Mondo", genre: "Satira & Filosofia", era: "IX–XIV sec.", verdict: "charms like", hasSpark: true,
+                vec: [5,4,5,4,5,5],
+                avatar: { bg: "#B45309", outfit: "gown", outfitColor: "#7C1D2A", trimColor: "#F59E0B", skin: "#E5B993", hair: "long", hairColor: "#1C1917", expr: "smirk", extra: "earrings", beard: "none", glasses: "none", hat: "turban", prop: "lantern" },
+                sign: "Lanterna intarsiata e il talento di salvare la vita con il potere delle storie.",
+                method: "Interrompere ogni racconto sul più bello all'alba per trasformare la crudeltà in meraviglia.",
+                quirk: "Conosce a memoria mille storie di geni, viaggi, enigmi e amori senza mai ripetersi.",
+                personality: "Brillante, empatica e maestra del tempismo: sa che una storia raccontata bene può cambiare il mondo.",
+                pairing: "Lanterna intarsiata, tè alla menta e un finale sempre aperto."
+            },
+            {
+                id: 64, name: "Sun Wukong", work: "Il viaggio in Occidente (Wu Cheng'en)", origin: "Cina", region: "Mondo", genre: "Avventura & Viaggio", era: "1592", verdict: "dares like", hasSpark: true,
+                vec: [5,5,5,5,3,5],
+                avatar: { bg: "#D97706", outfit: "armor", outfitColor: "#B45309", trimColor: "#DC2626", skin: "#E2B583", hair: "wild", hairColor: "#78350F", expr: "joyful", extra: "none", beard: "none", glasses: "none", hat: "crown", prop: "sword" },
+                sign: "Cerchio d'oro sulla fronte, 72 trasformazioni e spirito ribelle del Cielo.",
+                method: "Sfidare gli dèi con ironia, acrobazie su una nuvola e un bastone che cambia dimensione.",
+                quirk: "È capace di percorrere migliaia di chilometri con una sola capriola aerea.",
+                personality: "Esuberante, geniale e ingestibile: ama le sfide impossibili ma diventa un protettore lealissimo.",
+                pairing: "Bastone dorato, nuvola veloce e una pesca dell'immortalità."
+            },
+            {
+                id: 65, name: "Principe Genji", work: "Genji Monogatari (Murasaki Shikibu)", origin: "Kyoto, Giappone", region: "Mondo", genre: "Romanzo & Passione", era: "XI sec.", verdict: "charms like", hasSpark: true,
+                vec: [4,5,3,3,4,5],
+                avatar: { bg: "#4C0519", outfit: "robe", outfitColor: "#312E81", trimColor: "#FDE68A", skin: "#F6DFC9", hair: "long", hairColor: "#0F172A", expr: "calm", extra: "none", beard: "none", glasses: "none", hat: "beret", prop: "fan" },
+                sign: "Ventaglio di corte Heian, kimono raffinato e sensibilità poetica.",
+                method: "Cogliere la malinconica bellezza delle cose passeggere ('mono no aware').",
+                quirk: "Comunica i propri sentimenti attraverso poesie scritte su carta profumata e legate a rami fioriti.",
+                personality: "Raffinato, romantico e ultrasensibile: nota la sfumatura di un petalo e sa incantare con la grazia.",
+                pairing: "Fiori di ciliegio, ventaglio dipinto e incenso pregiato."
+            },
+            {
+                id: 66, name: "Aureliano Buendía", work: "Cent'anni di solitudine (Gabriel García Márquez)", origin: "Macondo, Colombia", region: "Mondo", genre: "Tragedia & Dramma", era: "1967", verdict: "broods like", hasSpark: true,
+                vec: [4,4,5,5,3,2],
+                avatar: { bg: "#1E293B", outfit: "coat", outfitColor: "#3F3F46", trimColor: "#F59E0B", skin: "#DFAF85", hair: "short", hairColor: "#1C1917", expr: "stern", extra: "none", beard: "mustache", glasses: "none", hat: "none", prop: "sword" },
+                sign: "Baffi da colonnello, trentadue rivoluzioni e pesciolini d'oro.",
+                method: "Alternare imprese epiche a un silenzio profondo nel proprio laboratorio di oreficeria.",
+                quirk: "In vecchiaia fabbrica pesciolini d'oro, li fonde e li rifà da capo per occupare il tempo.",
+                personality: "Solitario, carismatico e stoico: porta sulle spalle il peso della storia ma trova pace nei piccoli gesti.",
+                pairing: "Pesciolino d'oro, pioggia tropicale e laboratorio silenzioso."
+            },
+            {
+                id: 67, name: "Pedro Páramo", work: "Pedro Páramo (Juan Rulfo)", origin: "Comala, Messico", region: "Mondo", genre: "Mistero & Gotico", era: "1955", verdict: "broods like", hasSpark: false,
+                vec: [4,5,4,4,1,2],
+                avatar: { bg: "#4C0519", outfit: "cloak", outfitColor: "#292524", trimColor: "#D97706", skin: "#DDA980", hair: "short", hairColor: "#57534E", expr: "mysterious", extra: "none", beard: "mustache", glasses: "none", hat: "strawHat", prop: "lantern" },
+                sign: "Sguardo impenetrabile del signore di Comala e memoria incancellabile.",
+                method: "Incrociare le braccia e lasciare che il mondo si fermi quando perde l'unica cosa che ama.",
+                quirk: "Nel suo villaggio i sussurri dei ricordi sono più vivi delle persone reali.",
+                personality: "Enigmatico, intenso e nostalgico: dietro una scorza durissima nasconde una ferita antica.",
+                pairing: "Pomeriggio caldo, sussurri nel vento e lanterna fioca."
+            },
+            {
+                id: 68, name: "Okonkwo", work: "Le cose crollano (Chinua Achebe)", origin: "Umuofia, Nigeria", region: "Mondo", genre: "Tragedia & Dramma", era: "1958", verdict: "rebels like", hasSpark: false,
+                vec: [3,5,5,5,2,3],
+                avatar: { bg: "#7F1D1D", outfit: "toga", outfitColor: "#B45309", trimColor: "#FEF3C7", skin: "#8D5524", hair: "short", hairColor: "#18181B", expr: "stern", extra: "none", beard: "goatee", glasses: "none", hat: "none", prop: "sword" },
+                sign: "Portamento da grande lottatore e orgoglio indomabile per le proprie radici.",
+                method: "Lavorare senza tregua per dimostrare il proprio valore e non mostrare mai debolezza.",
+                quirk: "Diventa leggenda nel villaggio sconfiggendo 'il Gatto', un lottatore imbattuto per sette anni.",
+                personality: "Fiero, tenace e inflessibile: ha una forza di volontà monumentale e un profondo senso dell'onore.",
+                pairing: "Tamburo cerimoniale, terra rossa e determinazione d'acciaio."
+            },
+            {
+                id: 69, name: "Mowgli", work: "Il libro della giungla (Rudyard Kipling)", origin: "India", region: "Mondo", genre: "Avventura & Viaggio", era: "1894", verdict: "wanders like", hasSpark: true,
+                vec: [4,4,5,4,5,4],
+                avatar: { bg: "#064E3B", outfit: "toga", outfitColor: "#78350F", trimColor: "#F59E0B", skin: "#C68642", hair: "wild", hairColor: "#18181B", expr: "joyful", extra: "none", beard: "none", glasses: "none", hat: "none", prop: "dagger" },
+                sign: "Chioma ribelle della giungla e conoscenza delle Parole Maestre.",
+                method: "Ascoltare i maestri giusti (Baloo e Bagheera) e restare fedele al proprio branco.",
+                quirk: "Conosce le 'Parole Maestre' per farsi riconoscere come fratello da ogni creatura della foresta.",
+                personality: "Curioso, agile e lealissimo: si sente a casa nella natura e difende sempre i propri amici.",
+                pairing: "Sentiero nella giungla, frutto di mango e spirito libero."
+            },
+            {
+                id: 70, name: "Alice", work: "Alice nel Paese delle Meraviglie (Lewis Carroll)", origin: "Inghilterra / Mondo", region: "Mondo", genre: "Satira & Filosofia", era: "1865", verdict: "wanders like", hasSpark: true,
+                vec: [4,4,4,4,4,4],
+                avatar: { bg: "#0F766E", outfit: "gown", outfitColor: "#2563EB", trimColor: "#FCFBF7", skin: "#F8E3D0", hair: "long", hairColor: "#F59E0B", expr: "joyful", extra: "blush", beard: "none", glasses: "none", hat: "none", prop: "teacup" },
+                sign: "Capelli biondi, tazza del Cappellaio Matto e logica contro l'assurdo.",
+                method: "Fare domande scomode anche alle Regine di Cuori e non smettere mai di meravigliarsi.",
+                quirk: "Prima di colazione riesce a credere almeno a sei cose impossibili.",
+                personality: "Curiosa, sveglia e un po' impertinente: non si lascia spaventare dal caos e adora esplorare mondi nuovi.",
+                pairing: "Tazza da tè, orologio da taschino e fantasia infinita."
+            },
+            {
+                id: 71, name: "Long John Silver", work: "L'isola del tesoro (Robert Louis Stevenson)", origin: "Regno Unito / Caraibi", region: "Mondo", genre: "Avventura & Viaggio", era: "1883", verdict: "plots like", hasSpark: true,
+                vec: [5,4,5,5,2,5],
+                avatar: { bg: "#78350F", outfit: "sailor", outfitColor: "#7F1D1D", trimColor: "#F59E0B", skin: "#E5B993", hair: "shoulder", hairColor: "#57534E", expr: "smirk", extra: "earrings", beard: "full", glasses: "eyepatch", hat: "tricorn", prop: "compass" },
+                sign: "Benda sull'occhio, tricorno da pirata e sorriso da cuoco di bordo.",
+                method: "Sedurre tutti con racconti affascinanti mentre trama il colpo del secolo.",
+                quirk: "Il suo pappagallo Capitano Flint grida 'Pezzi da otto!' nei momenti meno opportuni.",
+                personality: "Carismatico, astuto e imprevedibile: non sai mai se fidarti di lui, ma è impossibile resistergli.",
+                pairing: "Mappa del tesoro, bussola e un pappagallo loquace."
+            },
+            {
+                id: 72, name: "Ebenezer Scrooge", work: "Canto di Natale (Charles Dickens)", origin: "Londra / Mondo", region: "Mondo", genre: "Satira & Filosofia", era: "1843", verdict: "broods like", hasSpark: true,
+                vec: [4,2,3,3,4,2],
+                avatar: { bg: "#292524", outfit: "coat", outfitColor: "#1E1B18", trimColor: "#94A3B8", skin: "#EFE0D1", hair: "bald", hairColor: "#D6D3D1", expr: "stern", extra: "none", beard: "sideburns", glasses: "pinceNez", hat: "topHat", prop: "lantern" },
+                sign: "Cilindro vittoriano, pince-nez e la conversione più gioiosa della storia.",
+                method: "Difendersi dal mondo con il cinismo, finché una notte di fantasmi non gli riapre il cuore.",
+                quirk: "Passa da 'Sciocchezze!' a regalare il tacchino più grande di Londra in una sola mattina.",
+                personality: "Burbero fuori ma capace di sorprendere: quando decide di cambiare, lo fa con una generosità contagiosa.",
+                pairing: "Libro mastro, lanterna e un brindisi di Natale."
+            },
+            {
+                id: 73, name: "Cleopatra", work: "Antonio e Cleopatra (William Shakespeare)", origin: "Alessandria, Egitto", region: "Mondo", genre: "Tragedia & Dramma", era: "1607", verdict: "charms like", hasSpark: true,
+                vec: [5,5,5,5,3,5],
+                avatar: { bg: "#B45309", outfit: "gown", outfitColor: "#0F766E", trimColor: "#F59E0B", skin: "#DFAF85", hair: "bob", hairColor: "#0F172A", expr: "smirk", extra: "earrings", beard: "none", glasses: "none", hat: "crown", prop: "crownMini" },
+                sign: "Corona d'oro del Nilo, fascino regale e intelligenza politica fulminea.",
+                method: "Conquistare imperi con lo spirito, il carisma e un senso teatrale ineguagliabile.",
+                quirk: "Si fa consegnare a Giulio Cesare avvolta in un tappeto pur di entrare a palazzo inosservata.",
+                personality: "Magnetica, brillante e indomabile: domina ogni stanza in cui entra con grazia e ironia.",
+                pairing: "Corona dorata, barca sul Nilo e ambizione regale."
+            },
+            {
+                id: 74, name: "Gilgamesh", work: "Epopea di Gilgamesh (Tradizione mesopotamica)", origin: "Uruk, Mesopotamia (Iraq)", region: "Mondo", genre: "Epica & Mito", era: "XXI sec. a.C.", verdict: "dares like", hasSpark: true,
+                vec: [3,5,5,4,4,4],
+                avatar: { bg: "#78350F", outfit: "armor", outfitColor: "#B45309", trimColor: "#FDE68A", skin: "#D9A077", hair: "curly", hairColor: "#1C1917", expr: "intense", extra: "none", beard: "longBeard", glasses: "none", hat: "crown", prop: "scroll" },
+                sign: "Barba regale mesopotamica, corona di Uruk e viaggio ai confini del mondo.",
+                method: "Imparare l'umiltà e il valore dell'amicizia attraverso prove sovrumane.",
+                quirk: "Solo dopo aver perso il suo amico Enkidu capisce che la vera immortalità sta nelle opere che lasciamo.",
+                personality: "Fiero, impetuoso ma capace di crescere: trasforma la propria forza in saggezza profonda.",
+                pairing: "Tavoletta d'argilla, mura antiche e un'amicizia fraterna."
+            },
+            {
+                id: 75, name: "Anne Shirley", work: "Anna dai capelli rossi (L.M. Montgomery)", origin: "Isola del Principe Edoardo, Canada", region: "Mondo", genre: "Romanzo & Passione", era: "1908", verdict: "charms like", hasSpark: true,
+                vec: [3,5,4,4,5,5],
+                avatar: { bg: "#0F766E", outfit: "gown", outfitColor: "#064E3B", trimColor: "#FDE68A", skin: "#F8E3D0", hair: "braids", hairColor: "#C2410C", expr: "joyful", extra: "blush", beard: "none", glasses: "none", hat: "strawHat", prop: "book" },
+                sign: "Trecce rosse fiammanti, cappello di paglia e fantasia travolgente.",
+                method: "Dare nomi poetici a ogni sentiero e trasformare ogni giornata grigia in un'avventura.",
+                quirk: "Ci tiene moltissimo che il suo nome si scriva 'Anne con la E finale' perché fa molto più distinto.",
+                personality: "Entusiasta, drammatica e dal cuore immenso: porta colore e allegria ovunque metta piede.",
+                pairing: "Trecce rosse, viale di meli in fiore e un diario pieno di sogni."
+            }
+        ];
+
+        /* ============================================================================
+           3. QUIZ DA 10 DOMANDE A RISPOSTA CHIUSA
+           Vettore delta 6D: [Astuzia, Passione, Coraggio, Ribellione, Empatia, Socievolezza]
+           ============================================================================ */
+        const QUESTIONS = [
+            {
+                id: 1,
+                title: "Ti trovi davanti a un'ingiustizia palese in un luogo affollato. Qual è la tua prima reazione?",
+                options: [
+                    { text: "Intervengo subito a voce alta: non riesco proprio a stare a guardare.", emoji: "⚔️", delta: [3, 5, 5, 5, 4, 4] },
+                    { text: "Osservo la scena, capisco i punti deboli e trovo un modo astuto per ribaltarla.", emoji: "🔍", delta: [5, 3, 4, 4, 3, 3] },
+                    { text: "Mi avvicino a chi è in difficoltà per sostenerlo e calmarlo.", emoji: "🌹", delta: [3, 4, 4, 2, 5, 4] },
+                    { text: "Rifletto sull'assurdità del genere umano e me la segno mentalmente per un racconto.", emoji: "🕯️", delta: [4, 3, 2, 3, 3, 2] }
+                ]
+            },
+            {
+                id: 2,
+                title: "Scegli il luogo perfetto in cui rifugiarti per ricaricare le energie:",
+                options: [
+                    { text: "Una biblioteca antica con caminetto acceso e pioggia contro i vetri.", emoji: "📚", delta: [5, 3, 3, 2, 3, 1] },
+                    { text: "Una nave pronta a salpare verso un'isola che non esiste sulle mappe.", emoji: "🧭", delta: [4, 4, 5, 4, 3, 4] },
+                    { text: "Un salotto brillante pieno di conversazioni argute, musica e risate.", emoji: "✨", delta: [4, 4, 3, 3, 4, 5] },
+                    { text: "Una scogliera battuta dal vento dove mettere in ordine i pensieri.", emoji: "🌙", delta: [3, 5, 4, 4, 4, 1] }
+                ]
+            },
+            {
+                id: 3,
+                title: "Un piano a cui tenevi moltissimo salta all'ultimo minuto. Come ti comporti?",
+                options: [
+                    { text: "Tiro fuori il Piano B (che avevo già preparato in segreto da giorni).", emoji: "🎭", delta: [5, 3, 4, 3, 2, 3] },
+                    { text: "Improvviso sul momento: spesso gli imprevisti sono la parte migliore!", emoji: "🎲", delta: [4, 4, 4, 5, 4, 5] },
+                    { text: "Ci resto male con grande intensità, poi trasformo la delusione in determinazione.", emoji: "🔥", delta: [3, 5, 5, 4, 3, 2] },
+                    { text: "Ne parlo con chi mi vuole bene: insieme si trova sempre una strada.", emoji: "💛", delta: [3, 4, 3, 2, 5, 5] }
+                ]
+            },
+            {
+                id: 4,
+                title: "Che rapporto hai con le regole e le convenzioni sociali?",
+                options: [
+                    { text: "Le seguo se sono giuste, ma se limitano la libertà le infrango senza esitare.", emoji: "⚔️", delta: [4, 5, 5, 5, 4, 3] },
+                    { text: "Le uso a mio vantaggio con eleganza e ironia.", emoji: "✨", delta: [5, 3, 3, 4, 3, 5] },
+                    { text: "Preferisco il senso del dovere e la lealtà verso chi conta su di me.", emoji: "🏛️", delta: [4, 4, 5, 1, 5, 4] },
+                    { text: "Mi sento spesso un osservatore esterno, un po' fuori posto in mezzo alla folla.", emoji: "🕯️", delta: [4, 4, 3, 4, 3, 1] }
+                ]
+            },
+            {
+                id: 5,
+                title: "Come ti descriverebbero gli amici più stretti in una cena tra intimi?",
+                options: [
+                    { text: "L'anima romantica e sognatrice che vede poesia ovunque.", emoji: "🌙", delta: [2, 5, 3, 3, 5, 4] },
+                    { text: "La mente acuta che capisce tutto prima ancora che gli altri finiscano la frase.", emoji: "🔍", delta: [5, 3, 4, 3, 3, 3] },
+                    { text: "Lo spirito libero sempre pronto a partire per un'avventura assurda.", emoji: "🧭", delta: [4, 4, 5, 5, 4, 5] },
+                    { text: "La roccia fedele: magari un po' riservata, ma pronta a tutto per chi ama.", emoji: "🛡️", delta: [4, 4, 5, 2, 5, 2] }
+                ]
+            },
+            {
+                id: 6,
+                title: "Quale oggetto simbolico vorresti trovare sulla tua scrivania domani mattina?",
+                options: [
+                    { text: "Una bussola che punta sempre verso ciò che desideri davvero.", emoji: "🧭", delta: [4, 4, 5, 4, 3, 4] },
+                    { text: "Una penna capace di convincere o incantare chiunque legga le tue parole.", emoji: "🪶", delta: [5, 5, 3, 3, 4, 5] },
+                    { text: "Una lanterna che rivela la verità nascosta dietro ogni maschera.", emoji: "🕯️", delta: [5, 3, 4, 4, 4, 2] },
+                    { text: "Una spada leggendaria per difendere le cause perse.", emoji: "⚔️", delta: [3, 5, 5, 5, 4, 3] }
+                ]
+            },
+            {
+                id: 7,
+                title: "In amore (o nelle grandi passioni della vita), qual è il tuo stile?",
+                options: [
+                    { text: "Totale e travolgente: non conosco le mezze misure!", emoji: "🌹", delta: [2, 5, 5, 5, 4, 3] },
+                    { text: "Fatto di ironia, sfide intellettuali e complicità brillante.", emoji: "✨", delta: [5, 4, 4, 4, 4, 5] },
+                    { text: "Silenzioso, profondo e dimostrato con i gesti più che con le parole.", emoji: "📖", delta: [4, 4, 4, 2, 5, 2] },
+                    { text: "Un po' tormentato: analizzo ogni dettaglio finché non mi convinco.", emoji: "🕯️", delta: [4, 4, 2, 3, 3, 2] }
+                ]
+            },
+            {
+                id: 8,
+                title: "Quale difetto (tra questi) ti somiglia un po' di più, ammettilo?",
+                options: [
+                    { text: "Rimuginare troppo su scelte passate o scenari ipotetici.", emoji: "🌀", delta: [4, 4, 2, 3, 3, 1] },
+                    { text: "Avere la testa tra le nuvole e inseguire ideali un po' impossibili.", emoji: "☁️", delta: [2, 5, 4, 4, 5, 4] },
+                    { text: "Essere un filo orgoglioso e testardo quando penso di avere ragione.", emoji: "🦁", delta: [4, 5, 5, 5, 2, 3] },
+                    { text: "Voler tenere sempre tutto sotto controllo e pianificare ogni mossa.", emoji: "♟️", delta: [5, 3, 4, 3, 2, 3] }
+                ]
+            },
+            {
+                id: 9,
+                title: "Sei stato invitato a un grande ballo in maschera. Cosa fai?",
+                options: [
+                    { text: "Entro in scena al momento perfetto e conquisto la sala con charme.", emoji: "🎭", delta: [5, 4, 4, 3, 3, 5] },
+                    { text: "Osservo da un angolo e indovino l'identità di tutti dai piccoli dettagli.", emoji: "🔍", delta: [5, 3, 3, 3, 3, 2] },
+                    { text: "Scappo in giardino con una persona interessante a guardare le stelle.", emoji: "🌙", delta: [3, 5, 3, 4, 5, 3] },
+                    { text: "Organizzo un brindisi improvvisato e coinvolgo anche i più timidi.", emoji: "🥂", delta: [3, 4, 4, 4, 5, 5] }
+                ]
+            },
+            {
+                id: 10,
+                title: "Ultima domanda! Come vorresti che finisse il romanzo della tua vita?",
+                options: [
+                    { text: "Con un grande viaggio ancora aperto verso un nuovo orizzonte.", emoji: "🧭", delta: [4, 4, 5, 5, 3, 4] },
+                    { text: "Con la certezza di aver lasciato un mondo più giusto e gentile.", emoji: "🌿", delta: [4, 4, 5, 3, 5, 4] },
+                    { text: "Con un colpo di scena geniale che nessuno aveva visto arrivare.", emoji: "🎭", delta: [5, 4, 4, 5, 3, 4] },
+                    { text: "In pace, circondato dalle persone amate e da una bella libreria.", emoji: "📖", delta: [4, 5, 3, 2, 5, 4] }
+                ]
+            }
+        ];
+
+        /* ============================================================================
+           4. MOTORE DI RITRATTI MODULARI SVG UNICI (viewBox="0 0 200 160")
+           Tutti gli stili sono attributi inline e gli ID sono univoci per la
+           serializzazione SVG-to-Blob sulla Polaroid Canvas 1080x1350.
+           ============================================================================ */
+        let svgUidCounter = 0;
+
+        function renderCharacterSVG(character, sizeClass = "w-28 h-24") {
+            const uid = "av_" + (++svgUidCounter) + "_" + character.id;
+            const av = character.avatar || {};
+            const bg = av.bg || "#7F1D1D";
+            const outfit = av.outfit || "coat";
+            const outfitColor = av.outfitColor || "#1E1B18";
+            const trimColor = av.trimColor || "#F59E0B";
+            const skin = av.skin || "#F3D3B8";
+            const hair = av.hair || "short";
+            const hairColor = av.hairColor || "#292524";
+            const expr = av.expr || "calm";
+            const extra = av.extra || "none";
+            const beard = av.beard || "none";
+            const glasses = av.glasses || "none";
+            const hat = av.hat || "none";
+            const prop = av.prop || "book";
+            const hasSpark = !!character.hasSpark;
+
+            // 1. Sfondo medaglione + stelline
+            const sparksSVG = hasSpark ? `
+                <g fill="#FDE68A" opacity="0.92">
+                    <path d="M 32 34 L 34.5 28 L 37 34 L 43 36.5 L 37 39 L 34.5 45 L 32 39 L 26 36.5 Z"/>
+                    <path d="M 164 28 L 166 23.5 L 168 28 L 172.5 30 L 168 32 L 166 36.5 L 164 32 L 159.5 30 Z"/>
+                    <circle cx="168" cy="118" r="2.6" fill="#F59E0B" opacity="0.8"/>
+                    <circle cx="30" cy="112" r="2.2" fill="#FDE68A" opacity="0.75"/>
+                </g>
+            ` : '';
+
+            // 2. Capelli posteriori (dietro testa e spalle)
+            let backHairSVG = '';
+            if (hair === 'long' || hair === 'flowing') {
+                backHairSVG = `<path d="M 64 56 C 56 84, 54 114, 62 138 L 138 138 C 146 114, 144 84, 136 56 Z" fill="${hairColor}" stroke="#1E1B18" stroke-width="2"/>`;
+            } else if (hair === 'shoulder' || hair === 'wavy') {
+                backHairSVG = `<path d="M 65 56 C 58 76, 58 98, 66 112 L 134 112 C 142 98, 142 76, 135 56 Z" fill="${hairColor}" stroke="#1E1B18" stroke-width="2"/>`;
+            } else if (hair === 'bob') {
+                backHairSVG = `<path d="M 66 56 C 60 72, 60 92, 68 98 L 132 98 C 140 92, 140 72, 134 56 Z" fill="${hairColor}" stroke="#1E1B18" stroke-width="2"/>`;
+            } else if (hair === 'braids') {
+                backHairSVG = `
+                    <g fill="${hairColor}" stroke="#1E1B18" stroke-width="1.8">
+                        <ellipse cx="66" cy="94" rx="7" ry="10"/><ellipse cx="64" cy="108" rx="6.5" ry="9"/><ellipse cx="63" cy="122" rx="5.5" ry="8"/>
+                        <ellipse cx="134" cy="94" rx="7" ry="10"/><ellipse cx="136" cy="108" rx="6.5" ry="9"/><ellipse cx="137" cy="122" rx="5.5" ry="8"/>
+                    </g>
+                `;
+            } else if (hair === 'bun' || hair === 'updo') {
+                backHairSVG = `<circle cx="100" cy="36" r="16" fill="${hairColor}" stroke="#1E1B18" stroke-width="2"/>`;
+            } else if (hair === 'wild') {
+                backHairSVG = `<path d="M 62 66 L 54 54 L 66 48 L 62 34 L 78 38 L 90 26 L 104 34 L 118 26 L 126 40 L 142 36 L 136 52 L 146 62 L 134 76 L 66 76 Z" fill="${hairColor}" stroke="#1E1B18" stroke-width="2"/>`;
+            }
+
+            // Velo posteriore (se hat === 'veil' o 'hood')
+            let backHatSVG = '';
+            if (hat === 'veil') {
+                backHatSVG = `<path d="M 62 46 C 52 76, 50 116, 58 148 L 142 148 C 150 116, 148 76, 138 46 C 126 32, 74 32, 62 46 Z" fill="#FCFBF7" fill-opacity="0.88" stroke="#D6D3D1" stroke-width="2"/>`;
+            } else if (hat === 'hood') {
+                backHatSVG = `<path d="M 60 44 C 52 74, 52 114, 58 148 L 142 148 C 148 114, 148 74, 140 44 C 128 24, 72 24, 60 44 Z" fill="${outfitColor}" stroke="#1E1B18" stroke-width="2.2"/>`;
+            }
+
+            // 3. Spalle e Abito (`outfit`)
+            let outfitSVG = `<path d="M 46 154 C 48 118, 68 106, 100 106 C 132 106, 152 118, 154 154 Z" fill="${outfitColor}" stroke="#1E1B18" stroke-width="2.2"/>`;
+            if (outfit === 'toga') {
+                outfitSVG += `<path d="M 60 112 L 138 148 L 122 154 L 54 126 Z" fill="${trimColor}" opacity="0.9"/>`;
+            } else if (outfit === 'armor') {
+                outfitSVG += `
+                    <path d="M 64 114 Q 100 128 136 114" fill="none" stroke="${trimColor}" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M 74 128 Q 100 140 126 128" fill="none" stroke="#CBD5E1" stroke-width="2.5"/>
+                    <circle cx="70" cy="120" r="3" fill="${trimColor}"/><circle cx="130" cy="120" r="3" fill="${trimColor}"/>
+                `;
+            } else if (outfit === 'suit' || outfit === 'coat') {
+                outfitSVG += `
+                    <polygon points="86,106 100,132 114,106" fill="#FCFBF7"/>
+                    <polygon points="96,112 104,112 102,134 98,134" fill="${trimColor}"/>
+                    <path d="M 82 108 L 96 134 L 78 130 Z" fill="${outfitColor}" stroke="#1E1B18" stroke-width="1.5"/>
+                    <path d="M 118 108 L 104 134 L 122 130 Z" fill="${outfitColor}" stroke="#1E1B18" stroke-width="1.5"/>
+                `;
+            } else if (outfit === 'gown') {
+                outfitSVG += `
+                    <path d="M 78 108 Q 100 124 122 108" fill="${skin}" stroke="${trimColor}" stroke-width="3.5"/>
+                    <circle cx="100" cy="122" r="4" fill="${trimColor}" stroke="#1E1B18" stroke-width="1.2"/>
+                `;
+            } else if (outfit === 'cape' || outfit === 'cloak') {
+                outfitSVG += `
+                    <path d="M 64 106 L 78 122 L 72 154 L 50 154 Z" fill="${trimColor}" opacity="0.9"/>
+                    <path d="M 136 106 L 122 122 L 128 154 L 150 154 Z" fill="${trimColor}" opacity="0.9"/>
+                    <circle cx="88" cy="116" r="4" fill="#F59E0B"/><circle cx="112" cy="116" r="4" fill="#F59E0B"/>
+                    <line x1="88" y1="116" x2="112" y2="116" stroke="#F59E0B" stroke-width="2"/>
+                `;
+            } else if (outfit === 'doublet' || outfit === 'ruff') {
+                outfitSVG += `
+                    <path d="M 80 108 Q 100 118 120 108" fill="none" stroke="#FCFBF7" stroke-width="5" stroke-dasharray="5 3"/>
+                    <line x1="100" y1="114" x2="100" y2="152" stroke="${trimColor}" stroke-width="3"/>
+                    <circle cx="100" cy="124" r="2.5" fill="#FDE68A"/><circle cx="100" cy="136" r="2.5" fill="#FDE68A"/>
+                `;
+            } else if (outfit === 'sailor') {
+                outfitSVG += `
+                    <polygon points="74,108 100,130 126,108 120,104 100,118 80,104" fill="${trimColor}"/>
+                    <line x1="88" y1="126" x2="112" y2="126" stroke="#FCFBF7" stroke-width="2"/>
+                `;
+            } else {
+                // robe
+                outfitSVG += `<path d="M 86 106 L 100 144 L 114 106" fill="none" stroke="${trimColor}" stroke-width="3.5"/>`;
+            }
+
+            // 4. Collo e Testa
+            const headSVG = `
+                <rect x="90" y="92" width="20" height="20" rx="6" fill="${skin}" stroke="#1E1B18" stroke-width="1.8"/>
+                <circle cx="71" cy="76" r="6" fill="${skin}" stroke="#1E1B18" stroke-width="1.8"/>
+                <circle cx="129" cy="76" r="6" fill="${skin}" stroke="#1E1B18" stroke-width="1.8"/>
+                <ellipse cx="100" cy="72" rx="28" ry="31" fill="${skin}" stroke="#1E1B18" stroke-width="2.2"/>
+            `;
+
+            // 5. Dettagli guance / extra (blush, scars, earrings, beautyMark)
+            let extraFaceSVG = '';
+            if (extra === 'blush') {
+                extraFaceSVG += `<ellipse cx="83" cy="80" rx="5.5" ry="3" fill="#F43F5E" opacity="0.32"/><ellipse cx="117" cy="80" rx="5.5" ry="3" fill="#F43F5E" opacity="0.32"/>`;
+            } else if (extra === 'scars') {
+                extraFaceSVG += `<path d="M 82 54 L 87 68 M 80 59 L 88 58 M 82 64 L 89 63" stroke="#7F1D1D" stroke-width="1.8" stroke-linecap="round"/>`;
+            } else if (extra === 'earrings') {
+                extraFaceSVG += `<circle cx="70" cy="83" r="3" fill="#F59E0B" stroke="#1E1B18" stroke-width="1"/><circle cx="130" cy="83" r="3" fill="#F59E0B" stroke="#1E1B18" stroke-width="1"/>`;
+            } else if (extra === 'beautyMark') {
+                extraFaceSVG += `<circle cx="114" cy="83" r="1.6" fill="#1E1B18"/>`;
+            }
+
+            // 6. Espressione volto (occhi, sopracciglia, bocca)
+            let browL = 'M 81 64 Q 88 61 94 64';
+            let browR = 'M 106 64 Q 112 61 119 64';
+            let mouth = 'M 92 89 Q 100 94 108 89';
+            if (expr === 'stern' || expr === 'intense') {
+                browL = 'M 81 62 L 94 66';
+                browR = 'M 119 62 L 106 66';
+                mouth = 'M 92 90 L 108 90';
+            } else if (expr === 'smirk') {
+                browL = 'M 81 64 Q 88 61 94 64';
+                browR = 'M 106 62 Q 112 59 119 63';
+                mouth = 'M 92 90 Q 102 94 110 86';
+            } else if (expr === 'melancholy') {
+                browL = 'M 81 66 L 94 62';
+                browR = 'M 119 66 L 106 62';
+                mouth = 'M 93 92 Q 100 87 107 92';
+            } else if (expr === 'joyful') {
+                mouth = 'M 90 87 Q 100 97 110 87';
+            } else if (expr === 'mysterious') {
+                browL = 'M 81 63 L 94 64';
+                browR = 'M 106 64 L 119 63';
+                mouth = 'M 93 90 Q 100 92 107 89';
+            }
+
+            const fangsSVG = extra === 'fangs'
+                ? `<polygon points="94,90 96,95 98,90" fill="#FFFFFF"/><polygon points="102,90 104,95 106,90" fill="#FFFFFF"/>`
+                : '';
+
+            const noseSVG = extra === 'longNose'
+                ? `<path d="M 100 73 L 124 78 L 100 82 Z" fill="${skin}" stroke="#1E1B18" stroke-width="1.8" stroke-linejoin="round"/>`
+                : `<path d="M 100 72 L 98 81 L 103 81" fill="none" stroke="#1E1B18" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>`;
+
+            const faceSVG = `
+                <path d="${browL}" fill="none" stroke="#1E1B18" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="${browR}" fill="none" stroke="#1E1B18" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="88" cy="71" r="3" fill="#1E1B18"/>
+                <circle cx="112" cy="71" r="3" fill="#1E1B18"/>
+                <circle cx="89" cy="70" r="1" fill="#FFFFFF"/>
+                <circle cx="113" cy="70" r="1" fill="#FFFFFF"/>
+                <path d="${mouth}" fill="none" stroke="#1E1B18" stroke-width="2.2" stroke-linecap="round"/>
+                ${fangsSVG}
+                ${noseSVG}
+            `;
+
+            // 7. Barba / Baffi
+            let beardSVG = '';
+            if (beard === 'full') {
+                beardSVG = `<path d="M 74 78 C 74 102, 86 108, 100 108 C 114 108, 126 102, 126 78 C 122 86, 114 90, 100 90 C 86 90, 78 86, 74 78 Z" fill="${hairColor}" stroke="#1E1B18" stroke-width="1.6"/>`;
+            } else if (beard === 'longBeard') {
+                beardSVG = `<path d="M 74 80 C 74 106, 86 122, 100 126 C 114 122, 126 106, 126 80 C 120 88, 112 91, 100 91 C 88 91, 80 88, 74 80 Z" fill="${hairColor}" stroke="#1E1B18" stroke-width="1.6"/>`;
+            } else if (beard === 'goatee') {
+                beardSVG = `<path d="M 92 94 Q 100 108 108 94 Z" fill="${hairColor}" stroke="#1E1B18" stroke-width="1.4"/>`;
+            } else if (beard === 'pointed') {
+                beardSVG = `
+                    <path d="M 90 86 Q 100 83 110 86" fill="none" stroke="${hairColor}" stroke-width="3" stroke-linecap="round"/>
+                    <polygon points="94,94 106,94 100,110" fill="${hairColor}" stroke="#1E1B18" stroke-width="1.4"/>
+                `;
+            } else if (beard === 'mustache') {
+                beardSVG = `<path d="M 88 86 Q 94 81 100 85 Q 106 81 112 86 Q 106 88 100 86 Q 94 88 88 86 Z" fill="${hairColor}"/>`;
+            } else if (beard === 'handlebar') {
+                beardSVG = `<path d="M 80 84 C 84 90, 94 88, 100 85 C 106 88, 116 90, 120 84 C 115 84, 108 82, 100 83 C 92 82, 85 84, 80 84 Z" fill="${hairColor}" stroke="#1E1B18" stroke-width="1.2"/>`;
+            } else if (beard === 'sideburns') {
+                beardSVG = `<rect x="72" y="74" width="6" height="16" rx="3" fill="${hairColor}"/><rect x="122" y="74" width="6" height="16" rx="3" fill="${hairColor}"/>`;
+            }
+
+            // 8. Capelli anteriori
+            let frontHairSVG = '';
+            if (hair === 'bald') {
+                frontHairSVG = `<path d="M 72 68 C 72 60, 76 56, 78 58 L 76 72 Z M 128 68 C 128 60, 124 56, 122 58 L 124 72 Z" fill="${hairColor}"/>`;
+            } else if (hair === 'curly') {
+                frontHairSVG = `<path d="M 70 64 C 68 48, 82 38, 100 38 C 118 38, 132 48, 130 64 C 124 54, 116 56, 110 52 C 102 56, 94 52, 86 56 C 78 54, 74 58, 70 64 Z" fill="${hairColor}" stroke="#1E1B18" stroke-width="1.8"/>`;
+            } else if (hair === 'sidepart') {
+                frontHairSVG = `<path d="M 71 66 C 70 46, 86 38, 102 39 C 120 40, 130 48, 129 66 C 122 54, 108 50, 88 53 C 80 54, 75 58, 71 66 Z" fill="${hairColor}" stroke="#1E1B18" stroke-width="1.8"/>`;
+            } else {
+                frontHairSVG = `<path d="M 71 66 C 70 46, 84 38, 100 38 C 116 38, 130 46, 129 66 C 120 52, 110 50, 100 50 C 90 50, 80 52, 71 66 Z" fill="${hairColor}" stroke="#1E1B18" stroke-width="1.8"/>`;
+            }
+
+            // 9. Occhiali / Accessori viso
+            let glassesSVG = '';
+            if (glasses === 'round') {
+                glassesSVG = `
+                    <g fill="none" stroke="#D97706" stroke-width="2.2">
+                        <circle cx="88" cy="71" r="8"/><circle cx="112" cy="71" r="8"/>
+                        <line x1="96" y1="71" x2="104" y2="71"/>
+                    </g>
+                `;
+            } else if (glasses === 'pinceNez') {
+                glassesSVG = `
+                    <g fill="none" stroke="#1E1B18" stroke-width="2">
+                        <ellipse cx="88" cy="71" rx="7.5" ry="6"/><ellipse cx="112" cy="71" rx="7.5" ry="6"/>
+                        <path d="M 95.5 70 Q 100 66 104.5 70"/>
+                    </g>
+                `;
+            } else if (glasses === 'monocle') {
+                glassesSVG = `
+                    <circle cx="112" cy="71" r="8.5" fill="rgba(255,255,255,0.2)" stroke="#F59E0B" stroke-width="2.2"/>
+                    <path d="M 120 75 Q 124 94 118 112" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 2"/>
+                `;
+            } else if (glasses === 'eyepatch') {
+                glassesSVG = `
+                    <line x1="74" y1="60" x2="126" y2="78" stroke="#1E1B18" stroke-width="2.5"/>
+                    <ellipse cx="112" cy="71" rx="8.5" ry="7" fill="#1E1B18"/>
+                `;
+            } else if (glasses === 'halfMask') {
+                glassesSVG = `
+                    <path d="M 100 54 C 114 54, 126 60, 128 70 C 126 84, 114 88, 100 84 Z" fill="#FCFBF7" stroke="#1E1B18" stroke-width="1.8"/>
+                    <ellipse cx="112" cy="71" rx="5.5" ry="3.2" fill="#1E1B18"/>
+                `;
+            }
+
+            // 10. Copricapo iconico (`hat`)
+            let hatSVG = '';
+            if (hat === 'laurel') {
+                hatSVG = `
+                    <g fill="#15803D" stroke="#064E3B" stroke-width="1.2">
+                        <ellipse cx="76" cy="48" rx="6" ry="3" transform="rotate(-35 76 48)"/>
+                        <ellipse cx="86" cy="42" rx="6" ry="3" transform="rotate(-15 86 42)"/>
+                        <ellipse cx="100" cy="40" rx="6" ry="3"/>
+                        <ellipse cx="114" cy="42" rx="6" ry="3" transform="rotate(15 114 42)"/>
+                        <ellipse cx="124" cy="48" rx="6" ry="3" transform="rotate(35 124 48)"/>
+                    </g>
+                `;
+            } else if (hat === 'deerstalker') {
+                hatSVG = `
+                    <path d="M 68 50 C 72 30, 128 30, 132 50 Z" fill="#78716C" stroke="#1E1B18" stroke-width="2"/>
+                    <path d="M 62 50 Q 100 58 138 50 Q 100 44 62 50 Z" fill="#57534E" stroke="#1E1B18" stroke-width="2"/>
+                `;
+            } else if (hat === 'greekHelm') {
+                hatSVG = `
+                    <path d="M 88 22 C 100 10, 118 14, 124 28 L 106 34 L 88 22 Z" fill="#991B1B" stroke="#1E1B18" stroke-width="1.8"/>
+                    <path d="M 70 52 C 70 28, 130 28, 130 52 L 124 58 L 100 50 L 76 58 Z" fill="#D97706" stroke="#1E1B18" stroke-width="2"/>
+                `;
+            } else if (hat === 'coneHat') {
+                hatSVG = `
+                    <polygon points="74,48 100,14 126,48" fill="#FDE68A" stroke="#1E1B18" stroke-width="2"/>
+                    <line x1="74" y1="48" x2="126" y2="48" stroke="#991B1B" stroke-width="4" stroke-linecap="round"/>
+                `;
+            } else if (hat === 'barberBasin') {
+                hatSVG = `
+                    <path d="M 64 48 Q 100 56 136 48 L 126 30 Q 100 26 74 30 Z" fill="#F59E0B" stroke="#1E1B18" stroke-width="2"/>
+                    <ellipse cx="100" cy="48" rx="34" ry="5" fill="#FDE68A" stroke="#1E1B18" stroke-width="1.8"/>
+                `;
+            } else if (hat === 'beret') {
+                hatSVG = `<path d="M 66 50 C 62 32, 134 26, 136 46 C 120 44, 80 46, 66 50 Z" fill="${outfitColor}" stroke="#1E1B18" stroke-width="2"/>`;
+            } else if (hat === 'topHat') {
+                hatSVG = `
+                    <rect x="78" y="16" width="44" height="32" rx="3" fill="#1E1B18" stroke="#0F172A" stroke-width="2"/>
+                    <rect x="78" y="40" width="44" height="6" fill="${trimColor}"/>
+                    <rect x="64" y="46" width="72" height="6" rx="3" fill="#1E1B18"/>
+                `;
+            } else if (hat === 'bowler') {
+                hatSVG = `
+                    <path d="M 74 48 C 74 24, 126 24, 126 48 Z" fill="#1E1B18" stroke="#0F172A" stroke-width="2"/>
+                    <rect x="66" y="46" width="68" height="6" rx="3" fill="#1E1B18"/>
+                `;
+            } else if (hat === 'tricorn') {
+                hatSVG = `<path d="M 62 50 L 76 30 L 100 38 L 124 30 L 138 50 Q 100 44 62 50 Z" fill="#1E1B18" stroke="#F59E0B" stroke-width="2"/>`;
+            } else if (hat === 'cavalier') {
+                hatSVG = `
+                    <path d="M 118 32 C 138 14, 152 18, 146 34 C 138 36, 126 38, 118 32 Z" fill="#FCFBF7" stroke="#1E1B18" stroke-width="1.6"/>
+                    <path d="M 62 50 Q 100 42 138 50 L 124 30 Q 100 26 76 30 Z" fill="#4C0519" stroke="#1E1B18" stroke-width="2"/>
+                `;
+            } else if (hat === 'crown') {
+                hatSVG = `<polygon points="76,48 80,26 92,38 100,22 108,38 120,26 124,48" fill="#F59E0B" stroke="#1E1B18" stroke-width="2" stroke-linejoin="round"/>`;
+            } else if (hat === 'bonnet') {
+                hatSVG = `<path d="M 68 62 C 64 34, 136 34, 132 62 C 126 46, 74 46, 68 62 Z" fill="#FCFBF7" stroke="#D97706" stroke-width="2.2"/>`;
+            } else if (hat === 'turban') {
+                hatSVG = `
+                    <path d="M 68 50 C 66 24, 134 24, 132 50 Q 100 44 68 50 Z" fill="${trimColor}" stroke="#1E1B18" stroke-width="2"/>
+                    <circle cx="100" cy="36" r="5" fill="#991B1B" stroke="#FDE68A" stroke-width="1.5"/>
+                `;
+            } else if (hat === 'sailorCap') {
+                hatSVG = `
+                    <path d="M 72 46 L 78 30 L 122 30 L 128 46 Z" fill="#1E293B" stroke="#1E1B18" stroke-width="2"/>
+                    <rect x="70" y="44" width="60" height="6" rx="2" fill="#0F172A"/>
+                    <circle cx="100" cy="38" r="3.5" fill="#F59E0B"/>
+                `;
+            } else if (hat === 'strawHat') {
+                hatSVG = `
+                    <ellipse cx="100" cy="48" rx="42" ry="7" fill="#FDE68A" stroke="#B45309" stroke-width="2"/>
+                    <path d="M 76 46 C 78 28, 122 28, 124 46 Z" fill="#FDE68A" stroke="#B45309" stroke-width="2"/>
+                    <line x1="76" y1="44" x2="124" y2="44" stroke="#991B1B" stroke-width="3.5"/>
+                `;
+            }
+
+            // 11. Oggetto iconico in primo piano (`prop`, posizionato a destra)
+            let propSVG = '';
+            if (prop === 'quill') {
+                propSVG = `<g transform="translate(142, 92) rotate(18)"><path d="M 0 34 C 2 14, 12 2, 24 0 C 20 16, 12 26, 2 34 Z" fill="#FCFBF7" stroke="#1E1B18" stroke-width="1.8"/><line x1="0" y1="36" x2="20" y2="4" stroke="#D97706" stroke-width="1.8"/></g>`;
+            } else if (prop === 'skull') {
+                propSVG = `<g transform="translate(138, 104)"><circle cx="14" cy="12" r="11" fill="#FCFBF7" stroke="#1E1B18" stroke-width="1.8"/><rect x="8" y="20" width="12" height="7" rx="2" fill="#FCFBF7" stroke="#1E1B18" stroke-width="1.8"/><circle cx="10" cy="12" r="2.5" fill="#1E1B18"/><circle cx="18" cy="12" r="2.5" fill="#1E1B18"/></g>`;
+            } else if (prop === 'pipe') {
+                propSVG = `<g transform="translate(114, 92)"><path d="M 0 4 C 12 4, 18 14, 24 14 L 30 14 L 30 4 L 22 4 L 22 10" fill="none" stroke="#451A03" stroke-width="4" stroke-linecap="round"/><rect x="22" y="2" width="10" height="12" rx="3" fill="#78350F" stroke="#1E1B18" stroke-width="1.5"/></g>`;
+            } else if (prop === 'rose') {
+                propSVG = `<g transform="translate(140, 98)"><line x1="12" y1="16" x2="12" y2="36" stroke="#064E3B" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="#BE123C" stroke="#1E1B18" stroke-width="1.6"/><circle cx="12" cy="12" r="4" fill="#F43F5E"/></g>`;
+            } else if (prop === 'sword' || prop === 'dagger') {
+                propSVG = `<g transform="translate(144, 86) rotate(14)"><polygon points="8,0 12,8 12,34 4,34 4,8" fill="#E2E8F0" stroke="#1E1B18" stroke-width="1.6"/><rect x="0" y="34" width="16" height="4" rx="2" fill="#F59E0B" stroke="#1E1B18" stroke-width="1.4"/><rect x="6" y="38" width="4" height="10" fill="#7F1D1D"/></g>`;
+            } else if (prop === 'lantern') {
+                propSVG = `<g transform="translate(140, 96)"><rect x="4" y="6" width="16" height="22" rx="3" fill="#FEF3C7" stroke="#1E1B18" stroke-width="1.8"/><path d="M 12 12 C 15 16, 15 22, 12 24 C 9 22, 9 16, 12 12 Z" fill="#F59E0B"/><path d="M 2 6 L 12 0 L 22 6 Z" fill="#1E1B18"/></g>`;
+            } else if (prop === 'magnifier') {
+                propSVG = `<g transform="translate(138, 98)"><line x1="18" y1="18" x2="28" y2="30" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/><circle cx="12" cy="12" r="10" fill="#BAE6FD" fill-opacity="0.7" stroke="#D97706" stroke-width="2.5"/></g>`;
+            } else if (prop === 'mask') {
+                propSVG = `<g transform="translate(138, 102)"><path d="M 0 4 Q 14 -2 28 4 L 26 16 Q 14 24 2 16 Z" fill="#FCFBF7" stroke="#1E1B18" stroke-width="1.8"/><circle cx="9" cy="10" r="2.2" fill="#1E1B18"/><circle cx="19" cy="10" r="2.2" fill="#1E1B18"/></g>`;
+            } else if (prop === 'compass' || prop === 'watch') {
+                propSVG = `<g transform="translate(138, 102)"><circle cx="14" cy="14" r="12" fill="#F59E0B" stroke="#1E1B18" stroke-width="1.8"/><circle cx="14" cy="14" r="9" fill="#FCFBF7"/><line x1="14" y1="14" x2="14" y2="8" stroke="#991B1B" stroke-width="2" stroke-linecap="round"/><line x1="14" y1="14" x2="19" y2="14" stroke="#1E1B18" stroke-width="1.8" stroke-linecap="round"/></g>`;
+            } else if (prop === 'harpoon') {
+                propSVG = `<g transform="translate(144, 84) rotate(12)"><line x1="8" y1="6" x2="8" y2="48" stroke="#475569" stroke-width="3"/><polygon points="8,0 16,14 8,10 0,14" fill="#CBD5E1" stroke="#1E1B18" stroke-width="1.5"/></g>`;
+            } else if (prop === 'mirror') {
+                propSVG = `<g transform="translate(140, 96)"><rect x="10" y="24" width="4" height="14" rx="2" fill="#D97706"/><ellipse cx="12" cy="13" rx="10" ry="12" fill="#E0F2FE" stroke="#F59E0B" stroke-width="2.5"/></g>`;
+            } else if (prop === 'cigarette') {
+                propSVG = `<g transform="translate(120, 96)"><rect x="0" y="6" width="24" height="4" rx="1" fill="#FCFBF7" stroke="#1E1B18" stroke-width="1.2"/><rect x="20" y="6" width="4" height="4" fill="#F59E0B"/><path d="M 26 4 Q 30 0 26 -4" fill="none" stroke="#CBD5E1" stroke-width="1.8" stroke-linecap="round"/></g>`;
+            } else if (prop === 'key') {
+                propSVG = `<g transform="translate(142, 98)"><circle cx="10" cy="8" r="6" fill="none" stroke="#F59E0B" stroke-width="3"/><line x1="10" y1="14" x2="10" y2="34" stroke="#F59E0B" stroke-width="3"/><line x1="10" y1="26" x2="16" y2="26" stroke="#F59E0B" stroke-width="3"/><line x1="10" y1="32" x2="15" y2="32" stroke="#F59E0B" stroke-width="3"/></g>`;
+            } else if (prop === 'ring') {
+                propSVG = `<g transform="translate(140, 106)"><circle cx="12" cy="12" r="9" fill="none" stroke="#F59E0B" stroke-width="3.5"/><polygon points="12,0 16,5 12,8 8,5" fill="#E0F2FE" stroke="#1E1B18" stroke-width="1"/></g>`;
+            } else if (prop === 'scroll') {
+                propSVG = `<g transform="translate(138, 102)"><rect x="2" y="4" width="22" height="18" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8"/><line x1="6" y1="10" x2="20" y2="10" stroke="#78350F" stroke-width="1.5"/><line x1="6" y1="15" x2="18" y2="15" stroke="#78350F" stroke-width="1.5"/></g>`;
+            } else if (prop === 'fan') {
+                propSVG = `<g transform="translate(134, 104)"><path d="M 16 24 L 2 6 Q 16 -2 30 6 Z" fill="#FDE68A" stroke="#991B1B" stroke-width="1.8"/><line x1="16" y1="24" x2="10" y2="4" stroke="#991B1B" stroke-width="1"/><line x1="16" y1="24" x2="22" y2="4" stroke="#991B1B" stroke-width="1"/></g>`;
+            } else if (prop === 'teacup') {
+                propSVG = `<g transform="translate(138, 106)"><path d="M 2 6 L 22 6 L 19 20 L 5 20 Z" fill="#FCFBF7" stroke="#1E1B18" stroke-width="1.8"/><path d="M 21 9 C 26 9, 26 16, 20 16" fill="none" stroke="#1E1B18" stroke-width="1.8"/></g>`;
+            } else if (prop === 'violin') {
+                propSVG = `<g transform="translate(140, 92) rotate(12)"><ellipse cx="10" cy="24" rx="8" ry="10" fill="#B45309" stroke="#1E1B18" stroke-width="1.6"/><rect x="8" y="2" width="4" height="14" fill="#451A03"/><line x1="10" y1="4" x2="10" y2="30" stroke="#FDE68A" stroke-width="1"/></g>`;
+            } else if (prop === 'crownMini') {
+                propSVG = `<g transform="translate(138, 106)"><polygon points="2,18 5,4 12,12 19,4 22,18" fill="#F59E0B" stroke="#1E1B18" stroke-width="1.6"/></g>`;
+            } else {
+                // book
+                propSVG = `<g transform="translate(138, 100)"><rect x="2" y="2" width="22" height="28" rx="3" fill="#7F1D1D" stroke="#1E1B18" stroke-width="1.8"/><rect x="5" y="5" width="16" height="22" rx="1.5" fill="#FCFBF7" opacity="0.25"/><line x1="7" y1="10" x2="19" y2="10" stroke="#FDE68A" stroke-width="2"/></g>`;
+            }
+
+            return `
+                <svg viewBox="0 0 200 160" class="${sizeClass} shrink-0 drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${character.name}">
+                    <defs>
+                        <radialGradient id="${uid}_bg" cx="45%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#FCFBF7" stop-opacity="0.28"/>
+                            <stop offset="50%" stop-color="${bg}"/>
+                            <stop offset="100%" stop-color="#1E1B18"/>
+                        </radialGradient>
+                        <clipPath id="${uid}_clip">
+                            <circle cx="100" cy="80" r="68"/>
+                        </clipPath>
+                    </defs>
+                    <!-- Medaglione esterno -->
+                    <circle cx="100" cy="80" r="71" fill="#F59E0B" opacity="0.9"/>
+                    <circle cx="100" cy="80" r="68" fill="url(#${uid}_bg)"/>
+                    <g clip-path="url(#${uid}_clip)">
+                        ${backHatSVG}
+                        ${backHairSVG}
+                        ${outfitSVG}
+                        ${headSVG}
+                        ${extraFaceSVG}
+                        ${faceSVG}
+                        ${beardSVG}
+                        ${frontHairSVG}
+                        ${glassesSVG}
+                        ${hatSVG}
+                    </g>
+                    <!-- Cornice sottile -->
+                    <circle cx="100" cy="80" r="68" fill="none" stroke="#1E1B18" stroke-width="2.2" opacity="0.85"/>
+                    ${propSVG}
+                    ${sparksSVG}
+                </svg>
+            `;
+        }
+
+        /* ============================================================================
+           5. STATO APPLICATIVO
+           ============================================================================ */
+        const state = {
+            view: 'home',            // 'home' | 'quiz' | 'result' | 'polaroid' | 'database'
+            currentQuestion: 0,
+            answers: [],
+            matchedCharacter: null,
+            runnerUps: [],
+            matchPercent: 98,
+            personName: '',
+            uploadedImage: null,
+            selectedVerdict: null,
+            verdictLang: 'it',
+            polaroidSearch: '',
+            dbSearch: '',
+            dbRegionFilter: 'all',
+            dbGenreFilter: 'all',
+            dbVerdictFilter: 'all'
+        };
+
+        /* ============================================================================
+           6. UTILITY: TOAST, NAVIGAZIONE E MATCHING 6D
+           ============================================================================ */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bg = type === 'error' ? 'bg-burgundy-700 text-white' : 'bg-ink-900 text-white';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2 fade-in ${bg}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function updateNavbarHighlight() {
+            const ids = ['home', 'quiz', 'polaroid', 'database'];
+            ids.forEach(id => {
+                const el = document.getElementById('nav-' + id);
+                if (!el) return;
+                if (id === 'polaroid') {
+                    el.className = state.view === 'polaroid'
+                        ? 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-burgundy-700 text-white shadow-sm'
+                        : 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-brass-200 hover:bg-brass-400 text-burgundy-900 shadow-sm';
+                } else {
+                    const isActive = state.view === id || (id === 'quiz' && state.view === 'result');
+                    el.className = isActive
+                        ? 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-burgundy-700 text-white shadow-sm'
+                        : 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors text-stone-700 hover:bg-paper-200';
+                }
+            });
+        }
+
+        function navigateTo(view) {
+            state.view = view;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function startQuiz() {
+            state.currentQuestion = 0;
+            state.answers = [];
+            navigateTo('quiz');
+        }
+
+        function openPolaroidStudio(characterId = null) {
+            if (characterId !== null) {
+                const found = CHARACTERS.find(c => c.id === characterId);
+                if (found) {
+                    state.matchedCharacter = found;
+                    state.selectedVerdict = found.verdict;
+                }
+            } else if (!state.matchedCharacter) {
+                state.matchedCharacter = CHARACTERS[0]; // Dante di default
+                state.selectedVerdict = CHARACTERS[0].verdict;
+            }
+            closeCharacterModal();
+            state.polaroidSearch = '';
+            navigateTo('polaroid');
+        }
+
+        function computeMatch() {
+            const totals = [0, 0, 0, 0, 0, 0];
+            let hashSeed = 0;
+            state.answers.forEach((optIdx, qIdx) => {
+                const opt = QUESTIONS[qIdx].options[optIdx];
+                if (!opt) return;
+                opt.delta.forEach((val, dim) => {
+                    totals[dim] += val;
+                });
+                hashSeed = (hashSeed * 31 + (optIdx + 1) * (qIdx + 7)) % 997;
+            });
+            const userVec = totals.map(t => t / QUESTIONS.length);
+
+            const scored = CHARACTERS.map(character => {
+                let sqSum = 0;
+                for (let i = 0; i < 6; i++) {
+                    const diff = userVec[i] - character.vec[i];
+                    sqSum += diff * diff;
+                }
+                const dist = Math.sqrt(sqSum);
+                const deterministicJitter = ((hashSeed + character.id * 17) % 19) * 0.009;
+                const finalDist = dist + deterministicJitter;
+                const affinity = Math.max(62, Math.min(99, Math.round(100 - dist * 9.5)));
+                return { character, finalDist, affinity };
+            });
+
+            scored.sort((a, b) => a.finalDist - b.finalDist);
+
+            state.matchedCharacter = scored[0].character;
+            state.matchPercent = scored[0].affinity;
+            state.selectedVerdict = scored[0].character.verdict;
+            state.runnerUps = [scored[1], scored[2]];
+        }
+
+        function selectOption(optIdx) {
+            state.answers[state.currentQuestion] = optIdx;
+            if (state.currentQuestion < QUESTIONS.length - 1) {
+                state.currentQuestion++;
+                render();
+            } else {
+                computeMatch();
+                navigateTo('result');
+            }
+        }
+
+        function prevQuestion() {
+            if (state.currentQuestion > 0) {
+                state.currentQuestion--;
+                render();
+            }
+        }
+
+        /* ============================================================================
+           7. COMPONENTI UI CONDIVISI (BADGE VERDETTO & TOGGLE LINGUA IT/EN)
+           ============================================================================ */
+        function renderVerdictBadge(verdictKey) {
+            const cfg = VERDICTS[verdictKey] || VERDICTS["plots like"];
+            const label = getVerdictLabel(verdictKey);
+            return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${cfg.bg} ${cfg.text} shadow-sm">${cfg.emoji} ${label}</span>`;
+        }
+
+        function renderLangToggle() {
+            return `
+                <div class="inline-flex items-center bg-paper-100 p-1 rounded-xl border border-stone-200 text-xs font-bold shrink-0">
+                    <button onclick="setVerdictLang('it')"
+                        class="px-2.5 py-1 rounded-lg transition-all ${state.verdictLang === 'it' ? 'bg-burgundy-700 text-white shadow-sm' : 'text-stone-600 hover:bg-paper-200'}">
+                        🇮🇹 IT
+                    </button>
+                    <button onclick="setVerdictLang('en')"
+                        class="px-2.5 py-1 rounded-lg transition-all ${state.verdictLang === 'en' ? 'bg-burgundy-700 text-white shadow-sm' : 'text-stone-600 hover:bg-paper-200'}">
+                        🇬🇧 EN
+                    </button>
+                </div>
+            `;
+        }
+
+        function setVerdictLang(lang) {
+            if (state.verdictLang === lang) return;
+            state.verdictLang = lang;
+            render();
+        }
+
+        /* ============================================================================
+           8. VISTE PRINCIPALI (HOME, QUIZ, RISULTATO, STUDIO POLAROID, ATLANTE)
+           ============================================================================ */
+
+        /* --- VISTA HOME --- */
+        function renderHome() {
+            // Dante Alighieri (id 1), Sherlock Holmes (id 26), Elizabeth Bennet (id 29), Don Chisciotte (id 28)
+            const sampleCharacters = [CHARACTERS[0], CHARACTERS[25], CHARACTERS[28], CHARACTERS[27]];
+            return `
+                <section class="fade-in text-center max-w-4xl mx-auto py-4 sm:py-8">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-library-100 border border-library-600/30 text-library-700 text-xs sm:text-sm font-bold mb-5 shadow-sm">
+                        <span>📖</span>
+                        <span>Profilazione Caratteriale &amp; 75 Ritratti SVG Unici</span>
+                    </div>
+
+                    <h2 class="font-serif text-4xl sm:text-6xl font-extrabold text-burgundy-900 leading-tight mb-4">
+                        Che Personaggio Sei?
+                    </h2>
+                    <p class="text-base sm:text-lg text-stone-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+                        Scopri se <strong class="text-stone-900">rimugini come</strong> Dante Alighieri, <strong class="text-stone-900">deduci come</strong> Sherlock Holmes, <strong class="text-stone-900">incanti come</strong> Elizabeth Bennet o <strong class="text-stone-900">osi come</strong> Don Chisciotte!
+                    </p>
+
+                    <!-- Mini galleria ritratti SVG unici -->
+                    <div class="flex items-center justify-center gap-3 sm:gap-5 mb-8 flex-wrap">
+                        ${sampleCharacters.map(c => `
+                            <div onclick="openCharacterModal(${c.id})" class="cursor-pointer bg-white/90 px-4 py-3 rounded-2xl border border-stone-200 shadow-sm hover:-translate-y-1 transition-transform flex flex-col items-center">
+                                ${renderCharacterSVG(c, "w-24 h-20")}
+                                <span class="text-xs font-bold text-stone-800 mt-1">${c.name}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Bottoni Azione -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-12 flex-wrap">
+                        <button onclick="startQuiz()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-burgundy-900 to-burgundy-700 hover:from-burgundy-800 hover:to-burgundy-600 text-white font-bold text-base sm:text-lg shadow-lg shadow-burgundy-900/20 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2.5">
+                            <span>🪶</span>
+                            <span>Inizia il Quiz</span>
+                        </button>
+                        <button onclick="openPolaroidStudio()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-brass-200 hover:bg-brass-400 text-burgundy-900 font-bold text-base shadow-md transition-all flex items-center justify-center gap-2">
+                            <span>📸</span>
+                            <span>Crea Polaroid</span>
+                        </button>
+                        <button onclick="navigateTo('database')" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-paper-100 text-stone-800 font-bold text-base border-2 border-stone-300 shadow-sm transition-all flex items-center justify-center gap-2">
+                            <span>📚</span>
+                            <span>Esplora l'Atlante</span>
+                        </button>
+                    </div>
+
+                    <!-- 3 Card Descrittive -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
+                        <div class="bg-white/90 p-5 rounded-3xl border border-stone-200 shadow-sm">
+                            <div class="text-3xl mb-2">🎭</div>
+                            <h3 class="font-serif font-bold text-lg text-stone-900 mb-1">Quiz Letterario 6D</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed">10 domande sul carattere per scoprire quale icona letteraria rispecchia astuzia, passione, coraggio e spirito ribelle.</p>
+                        </div>
+                        <div class="bg-white/90 p-5 rounded-3xl border border-stone-200 shadow-sm">
+                            <div class="text-3xl mb-2">🎨</div>
+                            <h3 class="font-serif font-bold text-lg text-stone-900 mb-1">75 Ritratti SVG Unici</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed">Ogni personaggio dell'Atlante ha il proprio medaglione editoriale illustrato con copricapi, abiti e oggetti iconici.</p>
+                        </div>
+                        <div class="bg-white/90 p-5 rounded-3xl border border-stone-200 shadow-sm">
+                            <div class="text-3xl mb-2">📸</div>
+                            <h3 class="font-serif font-bold text-lg text-stone-900 mb-1">Studio Polaroid</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed">Carica una foto, scegli personaggio e frase ironica (IT/EN) e scarica subito la card PNG 1080×1350 con medaglione ritratto.</p>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        /* --- VISTA QUIZ --- */
+        function renderQuiz() {
+            const q = QUESTIONS[state.currentQuestion];
+            const progress = Math.round(((state.currentQuestion + 1) / QUESTIONS.length) * 100);
+
+            return `
+                <section class="fade-in max-w-2xl mx-auto py-2 sm:py-6">
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-2">
+                            <span>Domanda ${state.currentQuestion + 1} di ${QUESTIONS.length}</span>
+                            <span>${progress}%</span>
+                        </div>
+                        <div class="w-full h-3 bg-paper-200 rounded-full overflow-hidden border border-stone-200">
+                            <div class="h-full bg-gradient-to-r from-brass-400 to-burgundy-700 rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 rounded-3xl border border-stone-200 shadow-lg p-6 sm:p-8">
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mb-6 leading-snug">
+                            ${q.title}
+                        </h2>
+
+                        <div class="space-y-3">
+                            ${q.options.map((opt, idx) => {
+                                const selected = state.answers[state.currentQuestion] === idx;
+                                return `
+                                    <button onclick="selectOption(${idx})"
+                                        class="w-full text-left p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-center gap-4 group
+                                        ${selected
+                                            ? 'border-burgundy-700 bg-paper-100 shadow-sm'
+                                            : 'border-stone-200 bg-paper-50/70 hover:border-burgundy-600 hover:bg-paper-100/80'}">
+                                        <span class="text-2xl sm:text-3xl shrink-0 transform group-hover:scale-110 transition-transform">${opt.emoji}</span>
+                                        <span class="text-sm sm:text-base font-semibold text-stone-800 leading-snug">${opt.text}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between">
+                            <button onclick="prevQuestion()" ${state.currentQuestion === 0 ? 'disabled' : ''}
+                                class="px-4 py-2 rounded-xl text-sm font-bold transition-colors ${state.currentQuestion === 0 ? 'text-stone-300 cursor-not-allowed' : 'text-stone-600 hover:bg-paper-200'}">
+                                ← Indietro
+                            </button>
+                            <button onclick="navigateTo('home')" class="text-xs font-bold text-stone-400 hover:text-stone-600">
+                                Esci dal quiz
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        /* --- VISTA RISULTATO --- */
+        function renderResult() {
+            const c = state.matchedCharacter || CHARACTERS[0];
+            return `
+                <section class="fade-in space-y-8">
+                    <div class="bg-white/95 rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                            <span class="text-xs font-extrabold uppercase tracking-widest text-burgundy-900 bg-brass-200/80 px-3 py-1 rounded-full">
+                                🎉 Il tuo Littera Match • Affinità ${state.matchPercent}%
+                            </span>
+                            <div class="flex items-center gap-2">
+                                ${renderVerdictBadge(c.verdict)}
+                                ${renderLangToggle()}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            <div class="md:col-span-4 bg-paper-100 rounded-3xl border border-stone-200 p-6 flex flex-col items-center justify-center">
+                                ${renderCharacterSVG(c, "w-48 h-40")}
+                                <span class="mt-3 text-xs font-bold text-stone-600 uppercase tracking-wider text-center">${formatOrigin(c.origin)}</span>
+                                <span class="mt-1 text-[11px] font-extrabold text-burgundy-700 bg-white px-2.5 py-0.5 rounded-full border border-stone-200">${c.genre}</span>
+                            </div>
+
+                            <div class="md:col-span-8 space-y-4">
+                                <div>
+                                    <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-burgundy-900 leading-tight">${c.name}</h2>
+                                    <p class="text-sm font-semibold text-stone-500 mt-1">${c.work} • Epoca: ${c.era}</p>
+                                </div>
+
+                                <div class="bg-paper-100/90 border border-stone-200 rounded-2xl p-4">
+                                    <p class="text-xs font-extrabold uppercase tracking-wider text-burgundy-700 mb-1">Profilo Caratteriale</p>
+                                    <p class="text-sm sm:text-base text-stone-800 font-medium leading-relaxed">${c.personality}</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                                    <div class="bg-paper-50 p-3.5 rounded-2xl border border-stone-200/70">
+                                        <span class="font-bold text-stone-900 block mb-0.5">🎨 Segno Distintivo</span>
+                                        <span class="text-stone-600">${c.sign}</span>
+                                    </div>
+                                    <div class="bg-paper-50 p-3.5 rounded-2xl border border-stone-200/70">
+                                        <span class="font-bold text-stone-900 block mb-0.5">🎭 Metodo</span>
+                                        <span class="text-stone-600">${c.method}</span>
+                                    </div>
+                                    <div class="bg-paper-50 p-3.5 rounded-2xl border border-stone-200/70">
+                                        <span class="font-bold text-stone-900 block mb-0.5">✨ Curiosità</span>
+                                        <span class="text-stone-600">${c.quirk}</span>
+                                    </div>
+                                    <div class="bg-paper-50 p-3.5 rounded-2xl border border-stone-200/70">
+                                        <span class="font-bold text-stone-900 block mb-0.5">🕯️ Habitat &amp; Compagnia</span>
+                                        <span class="text-stone-600">${c.pairing}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        ${state.runnerUps.length > 0 ? `
+                            <div class="mt-7 pt-6 border-t border-stone-100">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-3">📖 Altri Personaggi Affini al tuo profilo</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${state.runnerUps.map(r => `
+                                        <div onclick="openCharacterModal(${r.character.id})" class="cursor-pointer bg-paper-50 hover:bg-paper-100 p-3.5 rounded-2xl border border-stone-200 flex items-center gap-3 transition-colors">
+                                            ${renderCharacterSVG(r.character, "w-16 h-14")}
+                                            <div class="flex-1 min-w-0">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <h4 class="font-serif font-bold text-stone-900 truncate">${r.character.name}</h4>
+                                                    <span class="text-xs font-extrabold text-burgundy-700 bg-brass-200/80 px-2 py-0.5 rounded-full shrink-0">${r.affinity}%</span>
+                                                </div>
+                                                <p class="text-xs text-stone-500 truncate">${r.character.work}</p>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    ${renderPolaroidStudioBlock(false)}
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                        <button onclick="startQuiz()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-paper-100 text-stone-800 font-bold border-2 border-stone-300 transition-colors">
+                            🔄 Rifai il Quiz
+                        </button>
+                        <button onclick="navigateTo('database')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-burgundy-900 hover:bg-burgundy-700 text-white font-bold transition-colors">
+                            📚 Esplora l'Atlante (75 Personaggi)
+                        </button>
+                    </div>
+                </section>
+            `;
+        }
+
+        /* --- VISTA STANDALONE STUDIO POLAROID --- */
+        function renderPolaroidView() {
+            if (!state.matchedCharacter) {
+                state.matchedCharacter = CHARACTERS[0];
+                state.selectedVerdict = CHARACTERS[0].verdict;
+            }
+            return `
+                <section class="fade-in space-y-6">
+                    ${renderPolaroidStudioBlock(true)}
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+                        <button onclick="startQuiz()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-paper-100 text-stone-800 font-bold border-2 border-stone-300 transition-colors">
+                            🪶 Oppure fai il Quiz
+                        </button>
+                        <button onclick="navigateTo('database')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-burgundy-900 hover:bg-burgundy-700 text-white font-bold transition-colors">
+                            📚 Esplora l'Atlante (75 Personaggi)
+                        </button>
+                    </div>
+                </section>
+            `;
+        }
+
+        /* --- BLOCCO RIUTILIZZABILE: STUDIO POLAROID --- */
+        function renderPolaroidStudioBlock(showManualPicker) {
+            const c = state.matchedCharacter || CHARACTERS[0];
+            const activeVerdict = state.selectedVerdict || c.verdict;
+            const query = state.polaroidSearch.trim().toLowerCase();
+            const filteredManual = CHARACTERS.filter(item =>
+                item.name.toLowerCase().includes(query) ||
+                item.work.toLowerCase().includes(query) ||
+                item.origin.toLowerCase().includes(query) ||
+                item.genre.toLowerCase().includes(query)
+            );
+
+            return `
+                <div class="bg-white/95 rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-widest text-burgundy-700">📸 Studio Polaroid</span>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-extrabold text-stone-900">Crea e Condividi la tua Card</h3>
+                        </div>
+                        ${showManualPicker ? `
+                            <button onclick="pickRandomCharacterForPolaroid()" class="px-4 py-2.5 rounded-2xl bg-brass-200 hover:bg-brass-400 text-burgundy-900 font-bold text-sm shadow-sm transition-all flex items-center gap-2">
+                                <span>🎲</span>
+                                <span>Sorprendimi</span>
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        <div class="lg:col-span-6 space-y-5">
+                            ${showManualPicker ? `
+                                <div class="bg-paper-50 p-4 rounded-2xl border border-stone-200">
+                                    <label class="block text-sm font-bold text-stone-800 mb-2">
+                                        1. Scegli il personaggio (${CHARACTERS.length} disponibili)
+                                    </label>
+                                    <input type="text" id="polaroid-character-search" value="${escapeHtml(state.polaroidSearch)}"
+                                        oninput="updatePolaroidSearch(this.value)"
+                                        placeholder="🔍 Cerca personaggio, opera o autore (es. Dante, Holmes)..."
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy-600 mb-2.5">
+                                    <div class="max-h-44 overflow-y-auto custom-scroll space-y-1.5 pr-1">
+                                        ${filteredManual.map(item => {
+                                            const isSel = item.id === c.id;
+                                            return `
+                                                <button onclick="selectManualCharacter(${item.id})"
+                                                    class="w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 transition-colors
+                                                    ${isSel ? 'bg-burgundy-700 text-white shadow-sm' : 'bg-white hover:bg-paper-200 text-stone-800 border border-stone-200/70'}">
+                                                    <span class="truncate font-bold">${item.name}</span>
+                                                    <span class="text-[11px] shrink-0 ${isSel ? 'text-brass-200' : 'text-stone-400'}">${getOriginFlag(item.origin)} ${item.genre}</span>
+                                                </button>
+                                            `;
+                                        }).join('') || '<p class="text-xs text-stone-400 text-center py-3">Nessun personaggio trovato.</p>'}
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <div>
+                                <label for="person-name-input" class="block text-sm font-bold text-stone-800 mb-1.5">
+                                    ${showManualPicker ? '2.' : '1.'} Nome della persona
+                                </label>
+                                <input id="person-name-input" type="text" maxlength="32"
+                                    value="${escapeHtml(state.personName)}"
+                                    oninput="updatePersonName(this.value)"
+                                    placeholder="Es. Marco, Giulia, Il Prof..."
+                                    class="w-full px-4 py-3 rounded-2xl bg-paper-50 border border-stone-300 text-stone-900 font-semibold focus:outline-none focus:ring-2 focus:ring-burgundy-600">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-stone-800 mb-1.5">
+                                    ${showManualPicker ? '3.' : '2.'} Foto dal dispositivo (opzionale)
+                                </label>
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    <label class="cursor-pointer px-4 py-3 rounded-2xl bg-paper-200 hover:bg-brass-200 text-burgundy-900 font-bold text-sm transition-colors inline-flex items-center gap-2 border border-stone-300">
+                                        <span>📷</span>
+                                        <span>${state.uploadedImage ? 'Cambia foto' : 'Carica foto'}</span>
+                                        <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                                    </label>
+                                    ${state.uploadedImage ? `
+                                        <button onclick="removePhoto()" class="px-3.5 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-burgundy-700 font-bold text-xs border border-rose-200 transition-colors">
+                                            🗑️ Rimuovi
+                                        </button>
+                                    ` : '<span class="text-xs text-stone-500">Elaborata solo in locale sul tuo dispositivo.</span>'}
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <label class="text-sm font-bold text-stone-800">
+                                        ${showManualPicker ? '4.' : '3.'} Frase ironica sulla card
+                                    </label>
+                                    ${renderLangToggle()}
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${VERDICT_KEYS.map(vk => {
+                                        const isAct = activeVerdict === vk;
+                                        return `
+                                            <button onclick="setCardVerdict('${vk}')"
+                                                class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border
+                                                ${isAct
+                                                    ? 'bg-burgundy-700 text-white border-burgundy-700 shadow-sm'
+                                                    : 'bg-paper-50 text-stone-700 border-stone-200 hover:bg-paper-200'}">
+                                                ${VERDICTS[vk].emoji} ${getVerdictLabel(vk)}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                                <button onclick="downloadCard()" class="flex-1 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-burgundy-900 to-burgundy-700 hover:from-burgundy-800 hover:to-burgundy-600 text-white font-bold shadow-md transition-all flex items-center justify-center gap-2">
+                                    <span>⬇️</span>
+                                    <span>Scarica PNG</span>
+                                </button>
+                                <button onclick="shareCard()" class="flex-1 px-5 py-3.5 rounded-2xl bg-ink-900 hover:bg-ink-800 text-white font-bold shadow-md transition-all flex items-center justify-center gap-2">
+                                    <span>📤</span>
+                                    <span>Condividi</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 flex flex-col items-center">
+                            <div class="w-full max-w-sm bg-paper-200/70 p-2.5 rounded-3xl border border-stone-200 shadow-inner">
+                                <canvas id="share-canvas" width="1080" height="1350" class="w-full h-auto rounded-2xl shadow-md block bg-white"></canvas>
+                            </div>
+                            <p class="text-[11px] text-stone-400 mt-2 font-medium">Anteprima alta risoluzione (1080×1350 px)</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* --- VISTA DATABASE / ATLANTE (75 PERSONAGGI) --- */
+        function renderDatabase() {
+            const q = state.dbSearch.trim().toLowerCase();
+            const filtered = CHARACTERS.filter(c => {
+                const matchText = !q ||
+                    c.name.toLowerCase().includes(q) ||
+                    c.work.toLowerCase().includes(q) ||
+                    c.origin.toLowerCase().includes(q) ||
+                    c.genre.toLowerCase().includes(q) ||
+                    c.sign.toLowerCase().includes(q) ||
+                    c.personality.toLowerCase().includes(q);
+                const matchRegion = state.dbRegionFilter === 'all' || c.region === state.dbRegionFilter;
+                const matchGenre = state.dbGenreFilter === 'all' || c.genre === state.dbGenreFilter;
+                const matchVerdict = state.dbVerdictFilter === 'all' || c.verdict === state.dbVerdictFilter;
+                return matchText && matchRegion && matchGenre && matchVerdict;
+            });
+
+            return `
+                <section class="fade-in space-y-6">
+                    <div class="bg-white/95 rounded-3xl border border-stone-200 shadow-md p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-burgundy-900">Atlante Letterario</h2>
+                                <p class="text-sm text-stone-500">Esplora tutti i ${CHARACTERS.length} personaggi con i loro ritratti SVG unici.</p>
+                            </div>
+                            <span class="self-start sm:self-auto px-3 py-1.5 rounded-full bg-brass-200/80 text-burgundy-900 text-xs font-extrabold">
+                                ${filtered.length} risultati
+                            </span>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row gap-3">
+                            <input type="text" id="db-search-input" value="${escapeHtml(state.dbSearch)}"
+                                oninput="updateDbSearch(this.value)"
+                                placeholder="🔍 Cerca per personaggio, opera, autore, paese o tratto caratteriale..."
+                                class="flex-1 px-4 py-3 rounded-2xl bg-paper-50 border border-stone-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-burgundy-600">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${['all', 'Italia', 'Europa', 'Mondo'].map(reg => {
+                                    const label = reg === 'all' ? '🌍 Tutti' : reg === 'Italia' ? '🇮🇹 Italia' : reg === 'Europa' ? '🇪🇺 Europa' : '🌎 Mondo';
+                                    const active = state.dbRegionFilter === reg;
+                                    return `
+                                        <button onclick="updateDbRegion('${reg}')"
+                                            class="px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors ${active ? 'bg-burgundy-700 text-white shadow-sm' : 'bg-paper-100 text-stone-700 hover:bg-paper-200'}">
+                                            ${label}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${LITERARY_GENRES.map(g => {
+                                const active = state.dbGenreFilter === g.key;
+                                return `
+                                    <button onclick="updateDbGenre('${g.key}')"
+                                        class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${active ? 'bg-library-700 text-white shadow-sm' : 'bg-paper-100 text-stone-700 hover:bg-paper-200'}">
+                                        ${g.emoji} ${g.label}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-stone-100">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="updateDbVerdict('all')"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${state.dbVerdictFilter === 'all' ? 'bg-ink-900 text-white' : 'bg-paper-200 text-stone-700 hover:bg-stone-300'}">
+                                    Tutti (${CHARACTERS.length})
+                                </button>
+                                ${VERDICT_KEYS.map(vk => {
+                                    const count = CHARACTERS.filter(c => c.verdict === vk).length;
+                                    const active = state.dbVerdictFilter === vk;
+                                    return `
+                                        <button onclick="updateDbVerdict('${vk}')"
+                                            class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${active ? `${VERDICTS[vk].bg} ${VERDICTS[vk].text} shadow-sm` : 'bg-paper-100 text-stone-700 hover:bg-paper-200'}">
+                                            ${VERDICTS[vk].emoji} ${getVerdictLabel(vk)} (${count})
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                            ${renderLangToggle()}
+                        </div>
+                    </div>
+
+                    ${filtered.length === 0 ? `
+                        <div class="text-center py-14 bg-white/80 rounded-3xl border border-stone-200">
+                            <div class="text-4xl mb-2">📖</div>
+                            <p class="font-serif font-bold text-lg text-stone-700">Nessun personaggio corrisponde ai filtri selezionati.</p>
+                            <button onclick="state.dbSearch=''; state.dbRegionFilter='all'; state.dbGenreFilter='all'; state.dbVerdictFilter='all'; render();" class="mt-3 px-4 py-2 rounded-xl bg-brass-200 text-burgundy-900 text-xs font-bold">
+                                Reimposta filtri
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${filtered.map(c => `
+                                <article onclick="openCharacterModal(${c.id})"
+                                    class="cursor-pointer bg-white/95 hover:bg-paper-50 rounded-3xl border border-stone-200 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-start justify-between gap-2 mb-3">
+                                            ${renderVerdictBadge(c.verdict)}
+                                            <span class="text-[11px] font-bold text-stone-500 bg-paper-100 px-2 py-0.5 rounded-full truncate max-w-[130px]">${c.genre}</span>
+                                        </div>
+                                        <div class="bg-paper-100/80 rounded-2xl p-3 flex items-center justify-center mb-3 border border-stone-200/60">
+                                            ${renderCharacterSVG(c, "w-28 h-24")}
+                                        </div>
+                                        <h3 class="font-serif font-bold text-lg text-stone-900 leading-snug">${c.name}</h3>
+                                        <p class="text-xs font-semibold text-stone-500 mb-2 truncate">${c.work}</p>
+                                        <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed">${c.personality}</p>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-burgundy-700">
+                                        <span>${formatOrigin(c.origin)}</span>
+                                        <span>Scheda →</span>
+                                    </div>
+                                </article>
+                            `).join('')}
+                        </div>
+                    `}
+                </section>
+            `;
+        }
+
+        /* ============================================================================
+           9. MODALE SCHEDA PERSONAGGIO
+           ============================================================================ */
+        function openCharacterModal(characterId) {
+            const c = CHARACTERS.find(item => item.id === characterId);
+            if (!c) return;
+            const modal = document.getElementById('character-modal');
+            const content = document.getElementById('character-modal-content');
+            if (!modal || !content) return;
+
+            content.innerHTML = `
+                <button onclick="closeCharacterModal()" aria-label="Chiudi"
+                    class="absolute top-4 right-4 w-9 h-9 rounded-full bg-paper-200 hover:bg-stone-300 text-stone-700 font-bold flex items-center justify-center transition-colors">
+                    ✕
+                </button>
+
+                <div class="flex flex-wrap items-center gap-2 mb-4 pr-10">
+                    ${renderVerdictBadge(c.verdict)}
+                    <span class="text-xs font-bold text-stone-600 bg-paper-100 px-3 py-1 rounded-full border border-stone-200">${formatOrigin(c.origin)}</span>
+                    <span class="text-xs font-bold text-burgundy-700 bg-white px-3 py-1 rounded-full border border-stone-200">${c.genre}</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center gap-5 mb-5">
+                    <div class="bg-paper-100 rounded-3xl p-4 border border-stone-200 shrink-0">
+                        ${renderCharacterSVG(c, "w-36 h-28")}
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-extrabold text-burgundy-900">${c.name}</h3>
+                        <p class="text-sm font-semibold text-stone-600 mt-1">${c.work}</p>
+                        <p class="text-xs font-semibold text-stone-400 mt-0.5">Epoca: ${c.era} • Area: ${c.region}</p>
+                    </div>
+                </div>
+
+                <div class="bg-paper-100 border border-stone-200 rounded-2xl p-4 mb-4">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-burgundy-700 mb-1">Profilo Caratteriale</p>
+                    <p class="text-sm text-stone-800 font-medium leading-relaxed">${c.personality}</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm mb-6">
+                    <div class="bg-white p-3.5 rounded-2xl border border-stone-200/70">
+                        <span class="font-bold text-stone-900 block mb-0.5">🎨 Segno Distintivo</span>
+                        <span class="text-stone-600">${c.sign}</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-stone-200/70">
+                        <span class="font-bold text-stone-900 block mb-0.5">🎭 Metodo</span>
+                        <span class="text-stone-600">${c.method}</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-stone-200/70">
+                        <span class="font-bold text-stone-900 block mb-0.5">✨ Curiosità</span>
+                        <span class="text-stone-600">${c.quirk}</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-stone-200/70">
+                        <span class="font-bold text-stone-900 block mb-0.5">🕯️ Habitat &amp; Compagnia</span>
+                        <span class="text-stone-600">${c.pairing}</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="openPolaroidStudio(${c.id})"
+                        class="flex-1 px-5 py-3.5 rounded-2xl bg-brass-200 hover:bg-brass-400 text-burgundy-900 font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                        <span>📸</span>
+                        <span>Crea Polaroid con questo personaggio</span>
+                    </button>
+                    <button onclick="closeCharacterModal()"
+                        class="px-5 py-3.5 rounded-2xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-sm transition-colors">
+                        Chiudi
+                    </button>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCharacterModal() {
+            const modal = document.getElementById('character-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* ============================================================================
+           10. HANDLER INTERATTIVI
+           ============================================================================ */
+        function updateDbSearch(val) { state.dbSearch = val; render(true, 'db-search-input'); }
+        function updateDbRegion(val) { state.dbRegionFilter = val; render(); }
+        function updateDbGenre(val) { state.dbGenreFilter = val; render(); }
+        function updateDbVerdict(val) { state.dbVerdictFilter = val; render(); }
+        function updatePolaroidSearch(val) { state.polaroidSearch = val; render(true, 'polaroid-character-search'); }
+
+        function selectManualCharacter(characterId) {
+            const found = CHARACTERS.find(c => c.id === characterId);
+            if (!found) return;
+            state.matchedCharacter = found;
+            state.selectedVerdict = found.verdict;
+            render();
+        }
+
+        function pickRandomCharacterForPolaroid() {
+            const random = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+            state.matchedCharacter = random;
+            state.selectedVerdict = random.verdict;
+            showToast(`🎲 Abbinato a: ${random.name}!`);
+            render();
+        }
+
+        function updatePersonName(val) { state.personName = val; drawShareCard(); }
+        function setCardVerdict(verdictKey) { state.selectedVerdict = verdictKey; render(); }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    state.uploadedImage = img;
+                    render();
+                    showToast('📷 Foto caricata sulla Polaroid!');
+                };
+                img.onerror = function () {
+                    showToast('Impossibile leggere questa immagine.', 'error');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removePhoto() { state.uploadedImage = null; render(); }
+
+        /* ============================================================================
+           11. RENDERING CANVAS POLAROID (1080×1350 PNG) + DOWNLOAD & SHARE
+           ============================================================================ */
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+            const words = String(text || '').split(/\s+/);
+            const lines = [];
+            let currentLine = '';
+
+            for (let i = 0; i < words.length; i++) {
+                const testLine = currentLine ? currentLine + ' ' + words[i] : words[i];
+                if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                } else {
+                    currentLine = testLine;
+                }
+            }
+            if (currentLine) lines.push(currentLine);
+
+            const finalLines = lines.slice(0, maxLines);
+            if (lines.length > maxLines && finalLines.length > 0) {
+                let last = finalLines[finalLines.length - 1];
+                while (ctx.measureText(last + '…').width > maxWidth && last.length > 0) {
+                    last = last.slice(0, -1);
+                }
+                finalLines[finalLines.length - 1] = last.trim() + '…';
+            }
+
+            finalLines.forEach((line, idx) => {
+                ctx.fillText(line, x, y + idx * lineHeight);
+            });
+            return finalLines.length;
+        }
+
+        function drawShareCard() {
+            const canvas = document.getElementById('share-canvas');
+            if (!canvas || !state.matchedCharacter) return;
+            const ctx = canvas.getContext('2d');
+            const c = state.matchedCharacter;
+            const activeVerdict = state.selectedVerdict || c.verdict;
+            const vCfg = VERDICTS[activeVerdict] || VERDICTS["plots like"];
+
+            const W = 1080;
+            const H = 1350;
+
+            // 1. Sfondo carta avorio
+            const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+            bgGrad.addColorStop(0, '#FCFBF7');
+            bgGrad.addColorStop(1, '#EBE6DA');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = '#D6CFC2';
+            ctx.lineWidth = 6;
+            roundRect(ctx, 28, 28, W - 56, H - 56, 40);
+            ctx.stroke();
+
+            // 2. Intestazione brand
+            ctx.fillStyle = '#7F1D1D';
+            ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('📖  LITTERA MATCH  •  CHE PERSONAGGIO SEI?', W / 2, 86);
+
+            // 3. Riquadro Foto
+            const photoX = 100;
+            const photoY = 116;
+            const photoW = 880;
+            const photoH = 550;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(30, 27, 24, 0.14)';
+            ctx.shadowBlur = 24;
+            ctx.shadowOffsetY = 10;
+            ctx.fillStyle = '#FFFFFF';
+            roundRect(ctx, photoX - 16, photoY - 16, photoW + 32, photoH + 32, 34);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            roundRect(ctx, photoX, photoY, photoW, photoH, 24);
+            ctx.clip();
+
+            if (state.uploadedImage) {
+                const img = state.uploadedImage;
+                const imgRatio = img.width / img.height;
+                const boxRatio = photoW / photoH;
+                let drawW, drawH, offsetX, offsetY;
+                if (imgRatio > boxRatio) {
+                    drawH = photoH;
+                    drawW = img.width * (photoH / img.height);
+                    offsetX = photoX - (drawW - photoW) / 2;
+                    offsetY = photoY;
+                } else {
+                    drawW = photoW;
+                    drawH = img.height * (photoW / img.width);
+                    offsetX = photoX;
+                    offsetY = photoY - (drawH - photoH) / 2;
+                }
+                ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+            } else {
+                const phGrad = ctx.createLinearGradient(photoX, photoY, photoX + photoW, photoY + photoH);
+                phGrad.addColorStop(0, '#F6F4EE');
+                phGrad.addColorStop(1, '#E7E0D2');
+                ctx.fillStyle = phGrad;
+                ctx.fillRect(photoX, photoY, photoW, photoH);
+
+                ctx.fillStyle = '#7F1D1D';
+                ctx.font = '130px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('📖', W / 2, photoY + 280);
+
+                ctx.fillStyle = '#4C0519';
+                ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('Carica una foto per personalizzare la Polaroid', W / 2, photoY + 365);
+            }
+            ctx.restore();
+
+            // 4. Nome Persona
+            const displayName = state.personName.trim() || 'Il Tuo Nome';
+            ctx.fillStyle = '#1E1B18';
+            ctx.font = '800 56px "Fraunces", Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(displayName, W / 2, 746, W - 120);
+
+            // 5. Pillola Frase Ironica
+            const verdictText = getVerdictLabel(activeVerdict);
+            const pillW = Math.max(400, Math.min(780, verdictText.length * 25 + 170));
+            const pillH = 66;
+            const pillX = (W - pillW) / 2;
+            const pillY = 772;
+
+            ctx.fillStyle = vCfg.hexBg;
+            roundRect(ctx, pillX, pillY, pillW, pillH, 33);
+            ctx.fill();
+
+            ctx.fillStyle = vCfg.hexText;
+            ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${vCfg.emoji}  ${verdictText}`, W / 2, pillY + 44, pillW - 44);
+
+            // 6. Nome Personaggio
+            ctx.fillStyle = '#4C0519';
+            ctx.font = '800 58px "Fraunces", Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(c.name, W / 2, 910, W - 120);
+
+            // 7. Opera, Origine & Genere
+            ctx.fillStyle = '#57534E';
+            ctx.font = '700 23px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(`${c.work}  •  ${formatOrigin(c.origin)}  •  ${c.genre}`, W / 2, 954, W - 120);
+
+            // 8. Box Sunto Caratteristiche
+            const boxX = 84;
+            const boxY = 984;
+            const boxW = W - 168;
+            const boxH = 264;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+            ctx.strokeStyle = '#D6CFC2';
+            ctx.lineWidth = 3;
+            roundRect(ctx, boxX, boxY, boxW, boxH, 28);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#7F1D1D';
+            ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PROFILO CARATTERIALE & CURIOSITÀ', W / 2, boxY + 38);
+
+            ctx.fillStyle = '#1E1B18';
+            ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
+            wrapCanvasText(ctx, `“${c.personality}”`, W / 2, boxY + 76, boxW - 64, 32, 3);
+
+            ctx.strokeStyle = '#E7E5E4';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(boxX + 48, boxY + 180);
+            ctx.lineTo(boxX + boxW - 48, boxY + 180);
+            ctx.stroke();
+
+            ctx.fillStyle = '#57534E';
+            ctx.font = '600 21px "Plus Jakarta Sans", sans-serif';
+            wrapCanvasText(ctx, `✨ ${c.quirk}`, W / 2, boxY + 214, boxW - 64, 28, 2);
+
+            // 9. Crediti discreti
+            ctx.fillStyle = '#A8A29E';
+            ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Un\'idea di Nicola Cavani e Diletta Tavoni', W / 2, 1296);
+
+            // 10. Medaglione circolare con Ritratto SVG modulare unico del personaggio
+            try {
+                const svgMarkup = renderCharacterSVG(c, "");
+                const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(svgBlob);
+                const badgeImg = new Image();
+                badgeImg.onload = function () {
+                    const bx = photoX + photoW - 92;
+                    const by = photoY + photoH - 92;
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(30,27,24,0.28)';
+                    ctx.shadowBlur = 18;
+                    ctx.fillStyle = '#FCFBF7';
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 80, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#F59E0B';
+                    ctx.lineWidth = 5;
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.drawImage(badgeImg, bx - 68, by - 54, 136, 108);
+                    URL.revokeObjectURL(url);
+                };
+                badgeImg.src = url;
+            } catch (err) {
+                console.warn('Badge SVG non renderizzato su canvas:', err);
+            }
+        }
+
+        function downloadCard() {
+            try {
+                const canvas = document.getElementById('share-canvas');
+                if (!canvas || !state.matchedCharacter) return;
+                const link = document.createElement('a');
+                const safeName = (state.personName.trim() || 'littera-match').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                link.download = `${safeName}-${state.matchedCharacter.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('⬇️ Card PNG scaricata!');
+            } catch (err) {
+                console.error(err);
+                showToast('Errore durante il download della card.', 'error');
+            }
+        }
+
+        async function shareCard() {
+            const canvas = document.getElementById('share-canvas');
+            if (!canvas || !state.matchedCharacter) return;
+            const name = state.personName.trim() || 'Io';
+            const verdict = getVerdictLabel(state.selectedVerdict || state.matchedCharacter.verdict);
+            const text = `${name} ${verdict} ${state.matchedCharacter.name}! 📖 Scopri che personaggio letterario sei su Littera Match!`;
+
+            try {
+                if (navigator.share) {
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                    const file = blob ? new File([blob], 'littera-match.png', { type: 'image/png' }) : null;
+                    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({ title: 'Littera Match', text, files: [file] });
+                        return;
+                    }
+                    await navigator.share({ title: 'Littera Match', text });
+                    return;
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
+
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('📋 Testo copiato! Scarica la PNG per allegare l\'immagine.');
+            } catch (err) {
+                showToast('Usa il pulsante Scarica PNG per condividere la tua card!');
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* ============================================================================
+           12. RENDER PRINCIPALE E AVVIO
+           ============================================================================ */
+        function render(preserveFocus = false, focusId = null) {
+            const root = document.getElementById('app-root');
+            if (!root) return;
+
+            let selectionStart = null;
+            if (preserveFocus && focusId) {
+                const activeEl = document.getElementById(focusId);
+                if (activeEl) selectionStart = activeEl.selectionStart;
+            }
+
+            if (state.view === 'home') {
+                root.innerHTML = renderHome();
+            } else if (state.view === 'quiz') {
+                root.innerHTML = renderQuiz();
+            } else if (state.view === 'result') {
+                root.innerHTML = renderResult();
+                requestAnimationFrame(() => drawShareCard());
+            } else if (state.view === 'polaroid') {
+                root.innerHTML = renderPolaroidView();
+                requestAnimationFrame(() => drawShareCard());
+            } else if (state.view === 'database') {
+                root.innerHTML = renderDatabase();
+            }
+
+            updateNavbarHighlight();
+
+            if (preserveFocus && focusId) {
+                const el = document.getElementById(focusId);
+                if (el) {
+                    el.focus();
+                    if (selectionStart !== null) {
+                        el.setSelectionRange(selectionStart, selectionStart);
+                    }
+                }
+            }
+        }
+
+        window.onload = function () {
+            render();
+        };
+    </script>
+</body>
+</html>
