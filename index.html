@@ -1562,37 +1562,52 @@
         }
 
         function computeMatch() {
-            const totals = [0, 0, 0, 0, 0, 0];
-            let hashSeed = 0;
+            const CAL = {"uMean":[3.95,4.075,3.925,3.55,3.75,3.35],"uStd":[0.273861,0.222205,0.283945,0.331662,0.278388,0.382426],"vMean":[4.026667,4.253333,4.133333,4.093333,3.626667,3.4],"vStd":[0.937704,0.939409,0.914087,1.035031,1.186292,1.28582],"eps":0.004,"biases":[-1.476472,1.014919,-1.023547,-1.135375,0.155499,0.227399,-0.505278,1.38572,9.606107,0.509582,-1.875173,0.385808,-0.117574,-0.756733,-0.208753,0.009158,-0.731843,-0.953419,-0.251989,0.009168,-1.175065,-0.000311,1.337316,-0.001841,0.999916,-2.780861,-1.848723,-1.401768,0.009181,0.620604,-1.326056,0.395871,-0.142153,-1.031374,-0.285436,0.49465,-0.591546,1.950396,2.27388,-1.223106,0.694241,0.785707,-0.438046,-0.440817,5.081873,-0.973946,-0.742783,1.234734,0.61259,-0.061541,0.714079,-0.756739,-1.350085,-1.613956,-0.130167,0.419489,-0.326677,1.018028,-0.422709,0.620614,-0.149814,0.768302,0.643691,0.080188,-0.150882,-1.005424,1.117381,-1.025138,-0.679675,-1.472291,-0.921361,0.363911,0.080184,-0.838297,-1.27544]};
+            const D = CAL.uMean.length;
+            const totals = new Array(D).fill(0);
+            let answeredCount = 0;
+
             state.answers.forEach((optIdx, qIdx) => {
-                const opt = QUESTIONS[qIdx].options[optIdx];
-                if (!opt) return;
-                opt.delta.forEach((val, dim) => {
-                    totals[dim] += val;
-                });
-                hashSeed = (hashSeed * 31 + (optIdx + 1) * (qIdx + 7)) % 997;
-            });
-            const userVec = totals.map(t => t / QUESTIONS.length);
-
-            const scored = CHARACTERS.map(character => {
-                let sqSum = 0;
-                for (let i = 0; i < 6; i++) {
-                    const diff = userVec[i] - character.vec[i];
-                    sqSum += diff * diff;
+                const q = QUESTIONS[qIdx];
+                const opt = q && q.options ? q.options[optIdx] : null;
+                if (opt && Array.isArray(opt.delta)) {
+                    for (let d = 0; d < D; d++) totals[d] += opt.delta[d];
+                    answeredCount++;
                 }
-                const dist = Math.sqrt(sqSum);
-                const deterministicJitter = ((hashSeed + character.id * 17) % 19) * 0.009;
-                const finalDist = dist + deterministicJitter;
-                const affinity = Math.max(62, Math.min(99, Math.round(100 - dist * 9.5)));
-                return { character, finalDist, affinity };
             });
 
-            scored.sort((a, b) => a.finalDist - b.finalDist);
+            const userRaw = answeredCount > 0 ? totals.map(v => v / answeredCount) : new Array(6).fill(3.0);
+            const uStd = userRaw.map((v, d) => (v - CAL.uMean[d]) / CAL.uStd[d]);
 
-            state.matchedCharacter = scored[0].character;
-            state.matchPercent = scored[0].affinity;
-            state.selectedVerdict = scored[0].character.verdict;
-            state.runnerUps = [scored[1], scored[2]];
+            const deterministicJitter = (answers, itemIdx) => {
+                let h = (2166136261 ^ (itemIdx + 1)) >>> 0;
+                const arr = Array.isArray(answers) ? answers : [];
+                for (let q = 0; q < arr.length; q++) {
+                    const mix = (((arr[q] + 1) * 31) + (q * 131)) >>> 0;
+                    h = Math.imul(h ^ mix, 16777619) >>> 0;
+                }
+                h = Math.imul(h ^ (h >>> 16), 2246822507) >>> 0;
+                h = (h ^ (h >>> 13)) >>> 0;
+                return (h / 4294967296) * CAL.eps;
+            };
+
+            const ranked = CHARACTERS.map((item, idx) => {
+                let semDistSq = 0;
+                for (let d = 0; d < D; d++) {
+                    const vStd = (item.vec[d] - CAL.vMean[d]) / CAL.vStd[d];
+                    const diff = uStd[d] - vStd;
+                    semDistSq += diff * diff;
+                }
+                const semDist = Math.sqrt(semDistSq);
+                const score = semDistSq + deterministicJitter(state.answers, idx) - (CAL.biases[idx] || 0);
+                const affinity = Math.round(Math.max(62, Math.min(99, 100 - (semDist / 5.5) * 38)));
+                return { character: item, finalDist: score, affinity };
+            }).sort((a, b) => a.finalDist - b.finalDist);
+
+            state.matchedCharacter = ranked[0].character;
+            state.matchPercent = ranked[0].affinity;
+            state.runnerUps = [ranked[1], ranked[2]];
+            state.selectedVerdict = ranked[0].character.verdict;
         }
 
         function selectOption(optIdx) {
